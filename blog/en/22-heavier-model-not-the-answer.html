@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Newer, Heavier Model Does Not Give You the Answer — RFM, and Every Rule I Actually Used | Lambency</title>
+<meta name="description" content="In the machine-learning years what mattered was understanding the model; with AI it is defining things first. Using RFM, the model everyone knows, this piece shows how one customer and one order were defined and how the score, weights, segments, shape and transition table were built. Measured on about 240,000 buyers of a Korean sunglasses brand in four countries.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lambency">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html">
+<meta property="og:title" content="A Newer, Heavier Model Does Not Give You the Answer — RFM, and Every Rule I Actually Used">
+<meta property="og:description" content="In the machine-learning years what mattered was understanding the model; with AI it is defining things first. Using RFM, the model everyone knows, thi">
+<meta property="og:image" content="https://lambency-data.github.io/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Newer, Heavier Model Does Not Give You the Answer — RFM, and Every Rule I Actually Used">
+<meta name="twitter:description" content="In the machine-learning years what mattered was understanding the model; with AI it is defining things first. Using RFM, the model everyone knows, thi">
+<meta name="twitter:image" content="https://lambency-data.github.io/assets/og-en.png">
+<link rel="canonical" href="https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html">
+<link rel="alternate" hreflang="ko" href="https://lambency-data.github.io/blog/22-heavier-model-not-the-answer.html">
+<link rel="alternate" hreflang="en" href="https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html">
+<link rel="alternate" hreflang="x-default" href="https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<meta name="keywords" content="data consulting, data analytics, growth analytics, CRM analytics, experiment design, A/B testing, causal inference, incrementality, marketing measurement, RFM analysis, LTV modeling, retention analysis, customer segmentation, data infrastructure, customer data platform, LLM agents, applied AI, CDP implementation, data cleansing, data cleaning, data preprocessing, data integration, data quality, data warehouse, ETL pipeline">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html#post",
+   "headline": "A Newer, Heavier Model Does Not Give You the Answer — RFM, and Every Rule I Actually Used",
+   "url": "https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html",
+   "datePublished": "2026-11-30",
+   "dateModified": "2026-11-30",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://lambency-data.github.io/#caff"
+   },
+   "publisher": {
+    "@id": "https://lambency-data.github.io/#organization"
+   },
+   "image": "https://lambency-data.github.io/assets/og-en.png",
+   "isPartOf": {
+    "@id": "https://lambency-data.github.io/blog/#blog"
+   },
+   "keywords": "data consulting, growth analytics, experiment design, incrementality, RFM, customer segmentation, CRM, machine learning, data definition, retail, customer data",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lambency-data.github.io/blog/en/22-heavier-model-not-the-answer.html"
+   }
+  },
+  {
+   "@type": "ProfessionalService",
+   "@id": "https://lambency-data.github.io/#organization",
+   "name": "Lambency",
+   "url": "https://lambency-data.github.io/",
+   "logo": "https://lambency-data.github.io/assets/logo.svg",
+   "image": "https://lambency-data.github.io/assets/og-en.png",
+   "description": "In the machine-learning years what mattered was understanding the model; with AI it is defining things first. Using RFM, the model everyone knows, this piece shows how one customer",
+   "email": "caffrey.w.lee@gmail.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Seoul",
+    "addressCountry": "KR"
+   },
+   "areaServed": [
+    {
+     "@type": "Country",
+     "name": "South Korea"
+    },
+    {
+     "@type": "Country",
+     "name": "United States"
+    }
+   ],
+   "knowsAbout": [
+    "데이터 컨설팅",
+    "데이터 분석",
+    "그로스 애널리틱스",
+    "CRM 분석",
+    "고객 데이터 분석",
+    "실험 설계",
+    "A/B 테스트",
+    "인과추론",
+    "증분 측정",
+    "마케팅 성과 측정",
+    "RFM 분석",
+    "LTV 예측",
+    "리텐션 분석",
+    "고객 세그먼테이션",
+    "데이터 인프라",
+    "CDP",
+    "데이터 파이프라인",
+    "LLM 에이전트",
+    "응용 AI",
+    "AI 컨설팅",
+    "data consulting",
+    "data analytics",
+    "growth analytics",
+    "CRM analytics",
+    "experiment design",
+    "A/B testing",
+    "causal inference",
+    "incrementality",
+    "marketing measurement",
+    "RFM analysis",
+    "LTV modeling",
+    "retention analysis",
+    "customer segmentation",
+    "data infrastructure",
+    "customer data platform",
+    "LLM agents",
+    "applied AI",
+    "CDP 구축",
+    "고객 데이터 플랫폼",
+    "데이터 클렌징",
+    "데이터 정제",
+    "데이터 전처리",
+    "데이터 통합",
+    "데이터 품질",
+    "고객 데이터 통합",
+    "데이터 웨어하우스",
+    "ETL 파이프라인",
+    "CDP implementation",
+    "data cleansing",
+    "data cleaning",
+    "data preprocessing",
+    "data integration",
+    "data quality",
+    "data warehouse",
+    "ETL pipeline"
+   ],
+   "sameAs": [
+    "https://linkedin.com/in/caffrey-lee/",
+    "https://github.com/decaff46"
+   ],
+   "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Services",
+    "itemListElement": [
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "그로스 · CRM 애널리틱스",
+       "alternateName": "Growth & CRM Analytics"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "실험 설계 · 인과추론",
+       "alternateName": "Experiment Design & Causal Inference"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "응용 AI · LLM 에이전트",
+       "alternateName": "Applied AI & LLM Agents"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "데이터 인프라 · CDP",
+       "alternateName": "Data Infrastructure & CDP"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://lambency-data.github.io/#caff",
+   "name": "Caff",
+   "affiliation": {
+    "@id": "https://lambency-data.github.io/#organization"
+   }
+  }
+ ]
+}
+</script>
+<style>
+.cw{margin:0 0 1.4em}
+.cw pre{margin:0;padding:16px 18px;background:var(--bg-2);border:1px solid var(--hairline);border-radius:2px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--ink);white-space:pre}
+.cw pre code{color:inherit;font-size:inherit;font-family:inherit}
+article p code,article li code,article td code{font-family:var(--mono);font-size:.9em;color:var(--amber-hi)}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="../../index.html" aria-label="Lambency home">
+    <svg viewBox="0 0 132 132" aria-hidden="true">
+      <g transform="translate(66,66)">
+        <path d="M 25.7 -30.6 A 40 40 0 0 1 20 34.6" fill="none" stroke="#f5d489" stroke-width="3.6" stroke-linecap="round" opacity=".95"/>
+        <path d="M 10.1 57.1 A 58 58 0 0 1 -56 -15" fill="none" stroke="#f2cf8a" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+        <g transform="rotate(35)">
+          <path d="M 0 -42 L 7.2 4.4 L -7.2 4.4 Z" fill="#f2cf8a"/>
+          <path d="M 0 24 L 5.2 4.4 L -5.2 4.4 Z" fill="#c98a2e" opacity=".6"/>
+        </g>
+        <circle r="4.4" fill="#fdf3d7"/>
+      </g>
+    </svg>
+    <span>LAMBENCY</span>
+  </a>
+  <nav>
+    <a href="../../index.html#practice">Practice</a>
+    <a href="../../engagements.html">Engagements</a>
+    <a href="../../index.html#work">Work</a>
+    <a href="index.html">Insights (DeepCaffein)</a>
+    <a href="../bytemescan.html">bytemescan</a>
+    <a href="../../byteme/blog/">byteme</a>
+    <a href="../../index.html#contact">Contact</a>
+    <a class="langlink" href="../22-heavier-model-not-the-answer.html">KO</a>
+  </nav>
+</header>
+
+<article>
+<div class="wrap">
+  <div class="kicker">DeepCaffein · Public Data Series · 22 · RFM</div>
+  <h1>A newer, heavier model<br>does not give you the answer
+    <span class="h1sub">Understanding the model mattered in the machine-learning years; defining things matters in the AI years · RFM (the retail customer-segmentation model) as the worked example, every rule published · measured on about 240,000 buyers of Korea&#x27;s sunglasses troublemakers across four countries</span>
+  </h1>
+  <div class="meta">
+    Caff · November 2026<br>
+    Data — RFM builds for a Korean sunglasses brand in four countries (Korea 144,438 buyers · US 64,304 · Japan 28,475 · Canada 6,983), the US order table and two newsletter sends, and synthetic data for Figure 2. <strong>No brand or customer named; aggregates only.</strong>
+  </div>
+
+  <div class="lede">
+    <p>When machine learning was pouring out of every lab, I believed the newer, heavier model would give me the answer. When XGBoost came out I ran XGBoost; when Microsoft released LightGBM I switched. Most data scientists I met showed off the model they used. But they had borrowed it, not built it, and nobody talked about the part that mattered: how the data was collected and how it was cleaned. It took me a long time to learn that. The same thing is happening again with AI.</p>
+  </div>
+
+  <p>This piece is that story. Then it takes a model everyone knows, RFM, the retail model that sorts customers by Recency, Frequency and Monetary value, and shows what changes when you understand the model and define things first. Every rule I actually used is here.</p>
+
+  <h2><span class="num">01</span>Understanding a model means knowing when and how to use it</h2>
+
+  <p>A model goes wrong in two ways. A target shows it at once.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bias and variance as four targets" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">The same shooter fired nine shots at each target. The bullseye is the right answer.</text><circle cx="85" cy="82" r="18" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="85" cy="82" r="36" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="85" cy="82" r="54" fill="none" stroke="#2a2620" stroke-width="1.2"/><line x1="79" y1="82" x2="91" y2="82" stroke="#a89e8a"/><line x1="85" y1="76" x2="85" y2="88" stroke="#a89e8a"/><circle cx="97.2" cy="66.7" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="87.5" cy="78.6" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="82.3" cy="80.7" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="72.9" cy="80.6" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="79.8" cy="101.9" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="86.4" cy="79.9" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="83.3" cy="78.0" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="78.7" cy="79.7" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><circle cx="87.9" cy="80.6" r="3.4" fill="#bf8329" stroke="#0d0b08" stroke-width="1.5"/><text x="85.0" y="160.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Clustered on target</text><circle cx="255" cy="82" r="18" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="255" cy="82" r="36" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="255" cy="82" r="54" fill="none" stroke="#2a2620" stroke-width="1.2"/><line x1="249" y1="82" x2="261" y2="82" stroke="#a89e8a"/><line x1="255" y1="76" x2="255" y2="88" stroke="#a89e8a"/><circle cx="276.1" cy="77.6" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="255.5" cy="116.0" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="267.0" cy="70.9" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="251.0" cy="93.9" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="297.6" cy="76.1" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="249.6" cy="104.1" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="235.5" cy="75.6" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="274.4" cy="94.8" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="257.0" cy="96.7" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><text x="255.0" y="160.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Scattered = variance</text><circle cx="425" cy="82" r="18" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="425" cy="82" r="36" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="425" cy="82" r="54" fill="none" stroke="#2a2620" stroke-width="1.2"/><line x1="419" y1="82" x2="431" y2="82" stroke="#a89e8a"/><line x1="425" y1="76" x2="425" y2="88" stroke="#a89e8a"/><circle cx="438.0" cy="64.1" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="449.2" cy="48.0" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="456.7" cy="62.2" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="452.3" cy="51.5" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="455.2" cy="57.7" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="463.4" cy="62.5" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="456.2" cy="64.7" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="453.8" cy="52.4" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="458.5" cy="61.5" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><text x="425.0" y="160.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Off-center = bias</text><circle cx="595" cy="82" r="18" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="595" cy="82" r="36" fill="none" stroke="#2a2620" stroke-width="1.2"/><circle cx="595" cy="82" r="54" fill="none" stroke="#2a2620" stroke-width="1.2"/><line x1="589" y1="82" x2="601" y2="82" stroke="#a89e8a"/><line x1="595" y1="76" x2="595" y2="88" stroke="#a89e8a"/><circle cx="620.3" cy="40.8" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="630.0" cy="3.1" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="640.2" cy="68.8" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="588.9" cy="59.3" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="603.8" cy="74.7" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="580.2" cy="37.9" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="640.6" cy="83.4" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="577.5" cy="47.0" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><circle cx="632.2" cy="44.6" r="3.4" fill="#3f86d8" stroke="#0d0b08" stroke-width="1.5"/><text x="595.0" y="160.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Both</text></svg>
+<div class="figcap">Figure 1 · Four targets. Clustered on the bullseye / scattered (variance) / off to one side (bias) / both</div>
+</figure>
+
+  <p>If the shots land all over the target, variance is high: every shot lands somewhere different. If the shots cluster but away from the center, bias is high: the error is always in the same direction. The two are fixed differently.</p>
+
+  <p>Scatter shrinks when you average many opinions. One person wobbles; the average of fifty settles in the middle. That is bagging (Breiman 1996): draw the training data slightly differently many times, fit a model to each, average them. A lean does not go away with averaging. You have to look at which way you lean and adjust your aim a little at a time. That is boosting (Freund & Schapire 1997, Friedman 2001): weight the cases the last model got wrong and let the next model fix that much. Bauer & Kohavi (1999) measured this on real data and found exactly that. Bagging cut the variance of unstable models; boosting cut both bias and variance, but on an already stable model (naive Bayes) it actually raised variance.</p>
+
+  <p>I measured it myself. I generated synthetic data with a known answer 300 times, predicted at the same test points each time, and measured how far the average prediction sat from the truth (bias²) and how much the 300 runs differed from each other (variance).</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bagging cuts variance, boosting cuts bias" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Synthetic data, 300 repeats · lower is better</text><text x="218.0" y="65.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Variance: deep tree → bagging</text><line x1="398.9" y1="60" x2="583.7" y2="60" stroke="#2a2620" stroke-width="2"/><circle cx="583.7" cy="60" r="7" fill="#4a4336" stroke="#0d0b08" stroke-width="2"><title>before 0.0907</title></circle><circle cx="398.9" cy="60" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"><title>after 0.0433</title></circle><text x="595.7" y="64.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">before 0.0907</text><text x="398.9" y="47.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">after 0.0433</text><text x="218.0" y="121.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Bias²: stump → boosting</text><line x1="237.0" y1="116" x2="587.2" y2="116" stroke="#2a2620" stroke-width="2"/><circle cx="587.2" cy="116" r="7" fill="#4a4336" stroke="#0d0b08" stroke-width="2"><title>before 0.0916</title></circle><circle cx="237.0" cy="116" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"><title>after 0.0018</title></circle><text x="599.2" y="120.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">before 0.0916</text><text x="237.0" y="103.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">after 0.0018</text><line x1="230.0" y1="40" x2="230.0" y2="150" stroke="#2a2620"/><text x="230.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">0.00</text><line x1="425.0" y1="40" x2="425.0" y2="150" stroke="#2a2620"/><text x="425.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">0.05</text><line x1="620.0" y1="40" x2="620.0" y2="150" stroke="#2a2620"/><text x="620.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">0.10</text><rect x="230" y="181" width="12" height="12" rx="2" fill="#4a4336"/><text x="247.0" y="191.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Before (one model)</text><rect x="398.6" y="181" width="12" height="12" rx="2" fill="#bf8329"/><text x="415.6" y="191.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">After (ensemble)</text></svg>
+<div class="figcap">Figure 2 · How much bagging cuts variance and boosting cuts bias. Grey dot before, amber dot after</div>
+</figure>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Model</th><th>Bias²</th><th>Variance</th></tr></thead>
+  <tbody><tr><td>One deep tree</td><td>0.0003</td><td>0.0907</td></tr><tr><td>Bagging (50 deep trees)</td><td>0.0002</td><td>0.0433</td></tr><tr><td>One stump (depth 1)</td><td>0.0916</td><td>0.0153</td></tr><tr><td>Boosting (200 stumps)</td><td>0.0018</td><td>0.0094</td></tr></tbody>
+</table>
+</div>
+
+  <p>A deep tree has almost no lean but wobbles a lot; bagging halves that variance. A stump (a tree that splits once) leans heavily; boosting cuts that bias to one fiftieth. So "which model is better" is the wrong question. "Which kind of error does my data have" is the question. On tabular data these tree ensembles still beat deep learning today (Grinsztajn et al. 2022, compared across 45 datasets). One more measurement that the newer model is not the answer.</p>
+
+  <p>I should also have chosen models for where they would run. I once built a fantasy-football bot. You watched the game on TV and it told you, in real time, how far a given strategy would take you. A heavy model cannot run in that seat. So the heavy model was trained ahead of time, a light linear model sat in the answering seat, and the two were tied together as an ensemble so the answer came fast. A late answer is not an answer.</p>
+
+  <p>Netflix paid for that lesson first. In 2009 the team that won its recommendation-accuracy contest took home $1 million with an ensemble of hundreds of models. Netflix never used the winning model. The extra accuracy, it said, did not justify the engineering effort and cost of putting it into production. What went into the service were two simpler methods from the previous year's interim prize. Sculley et al. (2015) said the same thing after opening up Google's real ML systems: the model code is a small piece, and the rest is collecting data, checking it, building features and serving.</p>
+
+  <p>Borrowing a newer, heavier model does not give you the answer. In building models, <strong>understanding the model, and therefore knowing when and how to use it</strong>, came first.</p>
+
+  <div class="pull"><p>They had borrowed it, not built it. Nobody talked about the part that mattered: how the data was collected and how it was cleaned.</p></div>
+
+  <h2><span class="num">02</span>AI is the same, and this time the definition comes first</h2>
+
+  <p>These days people think AI will do all of it if you just ask. I thought so too. When I first used GPT I asked half-doubting questions, would it really do this kind of coding and statistics, and watched the answers start to come. Over about three years there were days it told me things I did not know, and I too began to feel it would hand me every answer. Hallucination was being handled by RAG, agents were running well, and that made it easier to believe.</p>
+
+  <p>It was not so. In everything I built I hit the same wall. byteme, which checks cosmetics ad copy against the MFDS registry, hit it first. We had to define what "this product" even was. You cannot look it up by product name: in the MFDS registry of functional cosmetics alone, 2,930 names carry more than one filing. So a product is defined as its filing number, and with no number there is no verdict. AI does not set that definition for you.</p>
+
+  <p>hicce, which prices homes, had to define what "the price of this house" meant. For one and the same house, the assessed value, the published sale price, the price of comparable sales and the value including the occupied floor area split four ways, from 1.95 to 9.02 (in hundreds of millions of won). Before any model that picks a number came the definition: when four values spread like that, do not state a price, raise a check flag.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four official prices for the same single house" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Four official prices for the same single house (100M KRW)</text><text x="180.0" y="53.0" font-size="12" fill="#ece5d8" text-anchor="end" font-weight="normal">Assessed value</text><line x1="190" y1="48" x2="277.8" y2="48" stroke="#2a2620" stroke-width="2"/><circle cx="277.8" cy="48" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"><title>Assessed value 1.95</title></circle><text x="289.8" y="52.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">1.95</text><text x="180.0" y="83.0" font-size="12" fill="#ece5d8" text-anchor="end" font-weight="normal">Public sale price</text><line x1="190" y1="78" x2="388.0" y2="78" stroke="#2a2620" stroke-width="2"/><circle cx="388.0" cy="78" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"><title>Public sale price 4.4</title></circle><text x="400.0" y="82.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">4.40</text><text x="180.0" y="113.0" font-size="12" fill="#ece5d8" text-anchor="end" font-weight="normal">Comparable sale</text><line x1="190" y1="108" x2="519.4" y2="108" stroke="#2a2620" stroke-width="2"/><circle cx="519.4" cy="108" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"><title>Comparable sale 7.32</title></circle><text x="531.4" y="112.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">7.32</text><text x="180.0" y="143.0" font-size="12" fill="#ece5d8" text-anchor="end" font-weight="normal">With occupied area</text><line x1="190" y1="138" x2="595.9" y2="138" stroke="#2a2620" stroke-width="2"/><circle cx="595.9" cy="138" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"><title>With occupied area 9.02</title></circle><text x="607.9" y="142.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">9.02</text><line x1="190.0" y1="36" x2="190.0" y2="160" stroke="#2a2620"/><text x="190.0" y="176.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">0</text><line x1="302.5" y1="36" x2="302.5" y2="160" stroke="#2a2620"/><text x="302.5" y="176.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">2.5</text><line x1="415.0" y1="36" x2="415.0" y2="160" stroke="#2a2620"/><text x="415.0" y="176.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">5</text><line x1="527.5" y1="36" x2="527.5" y2="160" stroke="#2a2620"/><text x="527.5" y="176.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">7.5</text><line x1="640.0" y1="36" x2="640.0" y2="160" stroke="#2a2620"/><text x="640.0" y="176.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">10</text></svg>
+<div class="figcap">Figure 3 · Four official prices for one house. We first had to decide which one to call &quot;the price&quot;</div>
+</figure>
+
+  <p>In deepfake detection we had to define what counts as "caught". If the result goes into a police report, calling a real photo AI-made is worse than missing one. So the threshold was set on precision, not recall.</p>
+
+  <p>RFM is the same. Ask AI to "run RFM" and it runs. Excel can run it. But some things have to be decided first: <strong>how do you count one customer</strong> (is the web-shop member the same person as the marketplace buyer?), <strong>how do you bundle one order</strong> (one product line or one order sheet? is a payment attempt an order?), and how do you combine the three values. In building models, understanding the model mattered; in working with AI, the <strong>definition</strong> matters. All of those definitions are below.</p>
+
+  <h2><span class="num">03</span>The common RFM treats R, F and M separately</h2>
+
+  <p>The common method splits R, F and M into a few levels each and combines them. There is even advice not to use more than three levels per factor, because three levels each already makes 3 × 3 × 3 = 27 cells, and five makes 125. In real customer data those cells do not fill. Most people buy once, so F does not split.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 178" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Common RFM = R 5 bins × F 5 bins × M 5 bins = 125 cells" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Common RFM = R 5 bins × F 5 bins × M 5 bins = 125 cells</text><text x="70.0" y="44.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">F bin 1</text><rect x="30" y="52" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="46" y="52" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="62" y="52" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="78" y="52" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="94" y="52" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="30" y="68" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="46" y="68" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="62" y="68" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="78" y="68" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="94" y="68" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="30" y="84" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="46" y="84" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="62" y="84" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="78" y="84" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="94" y="84" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="30" y="100" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="46" y="100" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="62" y="100" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="78" y="100" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="94" y="100" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="30" y="116" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="46" y="116" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="62" y="116" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="78" y="116" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><rect x="94" y="116" width="14" height="14" rx="2" fill="#bf8329" opacity="1"/><text x="200.0" y="44.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">F bin 2</text><rect x="160" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="176" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="192" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="208" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="224" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="160" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="176" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="192" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="208" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="224" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="160" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="176" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="192" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="208" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="224" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="160" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="176" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="192" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="208" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="224" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="160" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="176" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="192" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="208" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="224" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><text x="330.0" y="44.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">F bin 3</text><rect x="290" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="306" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="322" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="338" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="354" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="290" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="306" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="322" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="338" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="354" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="290" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="306" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="322" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="338" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="354" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="290" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="306" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="322" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="338" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="354" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="290" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="306" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="322" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="338" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="354" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><text x="460.0" y="44.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">F bin 4</text><rect x="420" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="436" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="452" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="468" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="484" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="420" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="436" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="452" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="468" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="484" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="420" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="436" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="452" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="468" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="484" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="420" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="436" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="452" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="468" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="484" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="420" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="436" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="452" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="468" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="484" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><text x="590.0" y="44.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">F bin 5</text><rect x="550" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="566" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="582" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="598" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="614" y="52" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="550" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="566" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="582" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="598" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="614" y="68" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="550" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="566" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="582" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="598" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="614" y="84" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="550" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="566" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="582" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="598" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="614" y="100" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="550" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="566" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="582" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="598" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><rect x="614" y="116" width="14" height="14" rx="2" fill="#4a4336" opacity="0.45"/><text x="16.0" y="160.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">US customers fill only 1 F bin, so 25 cells are actually used</text></svg>
+<div class="figcap">Figure 4 · Of 125 cells, the ones actually used. In the US, F has one bin, so only 25 cells</div>
+</figure>
+
+  <p>Measured on the troublemakers' customers in four countries:</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Share of one-time buyers, four countries" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Share of buyers who bought only once</text><text x="80.0" y="57.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Korea</text><path d="M90.0,42.0 h272.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-272.5 z" fill="#bf8329"><title>Korea 76.8%</title></path><text x="374.5" y="57.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">76.8%</text><text x="512.0" y="57.0" font-size="10.5" fill="#a89e8a" text-anchor="start" font-weight="normal">2 of 5 F bins used</text><text x="80.0" y="91.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">US</text><path d="M90.0,76.0 h308.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-308.5 z" fill="#bf8329"><title>US 86.8%</title></path><text x="410.5" y="91.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">86.8%</text><text x="512.0" y="91.0" font-size="10.5" fill="#a89e8a" text-anchor="start" font-weight="normal">1 of 5 F bins used</text><text x="80.0" y="125.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Japan</text><path d="M90.0,110.0 h315.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-315.3 z" fill="#bf8329"><title>Japan 88.7%</title></path><text x="417.3" y="125.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">88.7%</text><text x="512.0" y="125.0" font-size="10.5" fill="#a89e8a" text-anchor="start" font-weight="normal">1 of 5 F bins used</text><text x="80.0" y="159.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Canada</text><path d="M90.0,144.0 h315.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-315.0 z" fill="#bf8329"><title>Canada 88.6%</title></path><text x="417.0" y="159.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">88.6%</text><text x="512.0" y="159.0" font-size="10.5" fill="#a89e8a" text-anchor="start" font-weight="normal">1 of 5 F bins used</text></svg>
+<div class="figcap">Figure 5 · In all four countries, eight in ten bought only once</div>
+</figure>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Country</th><th>Bought only once</th><th>Bins left when F is split into quintiles</th></tr></thead>
+  <tbody><tr><td>Korea</td><td>76.8%</td><td>2</td></tr><tr><td>US</td><td>86.8%</td><td>1</td></tr><tr><td>Japan</td><td>88.7%</td><td>1</td></tr><tr><td>Canada</td><td>88.6%</td><td>1</td></tr></tbody>
+</table>
+</div>
+
+  <p>With F in one bin, 555 and 515 cannot be told apart. So I did not grade the three values separately. I turned them into scores, weighted them into one number, and used the weights to shape the segments.</p>
+
+  <h2><span class="num">04</span>The segments built that way split the response by segment</h2>
+
+  <p>When I built the model, designed the experiments and validated them together with Korea's sunglasses troublemakers, we split the response to their US newsletters (March 7 and March 14, 2026) by the segments built this way.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 308" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Newsletter click rate by segment" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><rect x="90" y="11" width="12" height="12" rx="2" fill="#bf8329"/><text x="107.0" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Sent Mar 7</text><rect x="201.0" y="11" width="12" height="12" rx="2" fill="#22a37c"/><text x="218.0" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Sent Mar 14</text><text x="80.0" y="60.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Champions</text><path d="M90.0,40.0 h495.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-495.4 z" fill="#bf8329"><title>Champions · 4.24% (16/377)</title></path><text x="595.4" y="51.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">4.24%</text><path d="M90.0,56.0 h274.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-274.0 z" fill="#22a37c"><title>Champions · 2.36% (9/382)</title></path><text x="374.0" y="67.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">2.36%</text><text x="80.0" y="102.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Loyal</text><path d="M90.0,82.0 h269.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-269.2 z" fill="#bf8329"><title>Loyal · 2.32% (29/1,250)</title></path><path d="M90.0,98.0 h175.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-175.0 z" fill="#22a37c"><title>Loyal · 1.52% (19/1,250)</title></path><text x="275.0" y="109.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">1.52%</text><text x="80.0" y="144.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Potential</text><path d="M90.0,124.0 h131.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-131.4 z" fill="#bf8329"><title>Potential · 1.15% (29/2,531)</title></path><path d="M90.0,140.0 h65.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-65.5 z" fill="#22a37c"><title>Potential · 0.59% (15/2,529)</title></path><text x="165.5" y="151.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">0.59%</text><text x="80.0" y="186.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Promising</text><path d="M90.0,166.0 h107.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-107.9 z" fill="#bf8329"><title>Promising · 0.95% (39/4,085)</title></path><path d="M90.0,182.0 h71.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-71.4 z" fill="#22a37c"><title>Promising · 0.64% (26/4,080)</title></path><text x="171.4" y="193.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">0.64%</text><text x="80.0" y="228.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">At risk</text><path d="M90.0,208.0 h63.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-63.1 z" fill="#bf8329"><title>At risk · 0.57% (6/1,056)</title></path><path d="M90.0,224.0 h40.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-40.8 z" fill="#22a37c"><title>At risk · 0.38% (4/1,054)</title></path><text x="140.8" y="235.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">0.38%</text><text x="80.0" y="270.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Dormant</text><path d="M90.0,250.0 h78.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-78.4 z" fill="#bf8329"><title>Dormant · 0.70% (24/3,410)</title></path><text x="178.4" y="261.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">0.70%</text><path d="M90.0,266.0 h26.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-26.6 z" fill="#22a37c"><title>Dormant · 0.26% (9/3,404)</title></path><text x="126.6" y="277.0" font-size="11" fill="#ece5d8" text-anchor="start" font-weight="normal">0.26%</text><line x1="90.0" y1="36" x2="90.0" y2="286" stroke="#2a2620"/><text x="90.0" y="300.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">0%</text><line x1="207.8" y1="36" x2="207.8" y2="286" stroke="#2a2620"/><text x="207.8" y="300.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">1%</text><line x1="325.6" y1="36" x2="325.6" y2="286" stroke="#2a2620"/><text x="325.6" y="300.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">2%</text><line x1="443.3" y1="36" x2="443.3" y2="286" stroke="#2a2620"/><text x="443.3" y="300.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">3%</text><line x1="561.1" y1="36" x2="561.1" y2="286" stroke="#2a2620"/><text x="561.1" y="300.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">4%</text></svg>
+<div class="figcap">Figure 6 · Click rate falls as the segment falls, both times</div>
+</figure>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Segment</th><th>Sent 3/7</th><th>Click 3/7</th><th>Sent 3/14</th><th>Click 3/14</th></tr></thead>
+  <tbody><tr><td>Champions</td><td>377</td><td>4.24%</td><td>382</td><td>2.36%</td></tr><tr><td>Loyal</td><td>1,250</td><td>2.32%</td><td>1,250</td><td>1.52%</td></tr><tr><td>Potential Loyalists</td><td>2,531</td><td>1.15%</td><td>2,529</td><td>0.59%</td></tr><tr><td>Promising</td><td>4,085</td><td>0.95%</td><td>4,080</td><td>0.64%</td></tr><tr><td>At Risk</td><td>1,056</td><td>0.57%</td><td>1,054</td><td>0.38%</td></tr><tr><td>Hibernate</td><td>3,410</td><td>0.70%</td><td>3,404</td><td>0.26%</td></tr></tbody>
+</table>
+</div>
+
+  <p>Champions versus Hibernate is a 6.0× and 8.9× gap (the Wilson 95% intervals do not overlap). The top three segments lined up in order both times. The same email went to everyone, so a gap this size means there is a reason to send different emails to different segments. The caveats: Champions clicks are 16 and 9 people, and the lower segments trade places. Purchases after the send did not leak into the segments: among Champions who clicked, 2 and 1 people had a last purchase after the send date.</p>
+
+  <p>It was not only the troublemakers. The same method went to several brands. Here is the model as used, with the reason for each step.</p>
+
+  <h2><span class="num">05</span>First, define one customer and one order</h2>
+
+  <p>This comes before the model. Opening the troublemakers' US order table, 345,159 rows, this is what was mixed in.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Mixed into the order table</th><th>Rows</th><th>If left as is</th></tr></thead>
+  <tbody><tr><td>Payment attempts (PENDING), 0 shipped</td><td>197,377 (57.2%)</td><td>People who never bought become frequent buyers</td></tr><tr><td>Orders with no member id</td><td>192,100</td><td>They cannot be grouped into one person</td></tr><tr><td>Orders in Korean won inside a dollar table</td><td>52</td><td>Summed as is, they are 30.3% of total revenue</td></tr></tbody>
+</table>
+</div>
+
+  <p>The last row became a real incident. In the February build that combined four countries, 505 US buyers (0.8%) had an average order above $10,000. Won amounts had been mixed into the dollar table. Those 505 people were 77.3% of US revenue, and 79% of them sat in the top segment. In a model that gives M a weight of 0.7, mixed currencies turn the top of the table into a mirage.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="505 US customers over $10k average order, Feb build" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">505 US customers over $10k average order, Feb build</text><text x="160.0" y="61.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Share of customers</text><rect x="170.0" y="46.0" width="3.4" height="22" fill="#4a4336"><title>Share of customers 0.8%</title></rect><text x="181.4" y="61.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">0.8%</text><text x="160.0" y="97.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Share of revenue</text><path d="M170.0,82.0 h328.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-328.4 z" fill="#3f86d8"><title>Share of revenue 77.3%</title></path><text x="510.4" y="97.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">77.3%</text></svg>
+<div class="figcap">Figure 7 · 0.8% of customers, 77.3% of revenue. That is where the currencies got mixed</div>
+</figure>
+
+  <p>So the rules are four.</p>
+
+  <div class="cw"><pre><code>1. One customer = one member id (members split across channels are merged before RFM)
+2. One purchase = one order sheet (several products in one order count once)
+3. Count paid orders only (drop payment attempts and cancellations; subtract returned and cancelled quantities)
+④ One currency</code></pre></div>
+
+  <div class="pull"><p>The arithmetic runs in Excel. The hard part is deciding what counts as a purchase and merging scattered members into one person.</p></div>
+
+  <h2><span class="num">06</span>Scoring: each value becomes a rank among that brand's customers</h2>
+
+  <p>The raw R, F and M values (days ago, how many times, how much) are not used as they are. Each is converted to where it ranks among all of that brand's customers, as a number between 0 and 1 (a percentile). Tenth from the top out of 100 is 0.9. A purchase 90 days ago means something completely different for a cosmetics brand and an eyewear brand, so the position inside the brand is used instead of the absolute value. A company with several brands ranks each brand separately.</p>
+
+  <div class="cw"><pre><code>R_Score = closer to 1 the more recent the last purchase      (percentile of days elapsed, reversed)
+M_Score = closer to 1 the more money spent                    (percentile of cumulative spend)
+F_Score = see 07                                              (percentile of a blend of count and interval)</code></pre></div>
+
+  <p>Why percentiles. Platform membership tiers are usually static: spend so much a year and you are VIP, a fixed threshold. That is easier to operate. It is easy to explain to customers, and when I asked why, that was usually the answer. But with a fixed threshold, all the tier tells you is how many people crossed it. Recomputed monthly as percentiles, the size of each cell stays almost the same, and what you see instead is who newly entered it and how those people's real values (last purchase date, count, spend) changed from last month. Whether this month's promotion raised the spend in the top cell, whether more people climbed out of the middle, you can compare directly with last month and last quarter. The transition table in 11 is that comparison. That is why percentiles.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Static tiers: fixed threshold, the count changes" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">Static tiers: fixed threshold, the count changes</text><rect x="40" y="110" width="34" height="40" rx="3" fill="#4a4336"/><text x="57.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Jan</text><rect x="100" y="95" width="34" height="55" rx="3" fill="#4a4336"/><text x="117.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Feb</text><rect x="160" y="80" width="34" height="70" rx="3" fill="#4a4336"/><text x="177.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Mar</text><rect x="220" y="60" width="34" height="90" rx="3" fill="#4a4336"/><text x="237.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Apr</text><line x1="30" y1="100" x2="290" y2="100" stroke="#3f86d8" stroke-width="2" stroke-dasharray="5 4"/><text x="292.0" y="104.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">threshold</text><text x="360.0" y="20.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">Percentile tiers: fixed share, the values inside change</text><rect x="380" y="40" width="34" height="110" rx="3" fill="none" stroke="#bf8329" stroke-width="1.5"/><circle cx="397" cy="112" r="6" fill="#bf8329"/><text x="397.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Jan</text><rect x="440" y="40" width="34" height="110" rx="3" fill="none" stroke="#bf8329" stroke-width="1.5"/><circle cx="457" cy="98" r="6" fill="#bf8329"/><text x="457.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Feb</text><rect x="500" y="40" width="34" height="110" rx="3" fill="none" stroke="#bf8329" stroke-width="1.5"/><circle cx="517" cy="86" r="6" fill="#bf8329"/><text x="517.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Mar</text><rect x="560" y="40" width="34" height="110" rx="3" fill="none" stroke="#bf8329" stroke-width="1.5"/><circle cx="577" cy="70" r="6" fill="#bf8329"/><text x="577.0" y="166.0" font-size="11" fill="#a89e8a" text-anchor="middle" font-weight="normal">Apr</text><text x="380.0" y="34.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">top 10%</text></svg>
+<div class="figcap">Figure 8 · With static tiers the threshold is fixed and the count changes; with percentile tiers the cell is fixed and the values inside change</div>
+</figure>
+
+  <p>The membership tier shown to customers, though, should stay static. A customer needs to know how much more to spend to move up. Percentile tiers are the internal ruler. Make the visible tier and the internal tier the same thing and neither does its job.</p>
+
+  <h2><span class="num">07</span>F is half "how many times" and half "how often"</h2>
+
+  <div class="cw"><pre><code>F = 0.5 × (purchase count, scaled 0 to 1) + 0.5 × (purchase interval, scaled 0 to 1 with shorter closer to 1)
+→ that value, ranked within the brand, is F_Score</code></pre></div>
+
+  <p>The interval is there to separate someone who bought twice a year apart from someone who bought twice in the last few weeks. By count they are both "2". So I computed the purchase interval (velocity), blended it with the count, and tried different blend ratios; half and half fit best.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Both bought twice. Same count, different rhythm" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">Both bought twice. Same count, different rhythm</text><text x="205.0" y="64.0" font-size="12" fill="#ece5d8" text-anchor="end" font-weight="normal">Customer A: Jan and Dec</text><line x1="215" y1="60" x2="640.0" y2="60" stroke="#2a2620"/><circle cx="215.0" cy="60" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"/><circle cx="640.0" cy="60" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"/><text x="205.0" y="114.0" font-size="12" fill="#ece5d8" text-anchor="end" font-weight="normal">Customer B: late Nov and Dec</text><line x1="215" y1="110" x2="640.0" y2="110" stroke="#2a2620"/><circle cx="624.5" cy="110" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"/><circle cx="640.0" cy="110" r="7" fill="#bf8329" stroke="#0d0b08" stroke-width="2"/><text x="215.0" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">1</text><text x="253.6" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">2</text><text x="292.3" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">3</text><text x="330.9" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">4</text><text x="369.5" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">5</text><text x="408.2" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">6</text><text x="446.8" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">7</text><text x="485.5" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">8</text><text x="524.1" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">9</text><text x="562.7" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">10</text><text x="601.4" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">11</text><text x="640.0" y="140.0" font-size="10.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">12</text></svg>
+<div class="figcap">Figure 9 · Customers A and B both bought twice. By count alone they are the same person</div>
+</figure>
+
+  <p>The objection is that R already separates them. Half true. R looks only at the last purchase. If the once-a-year buyer's second purchase was last week, their R equals that of the buyer who bought twice recently. The interval looks at the rhythm between the two purchases. So R and the interval overlap but are not the same, and that is the background to a comment that came up later, when setting the weights, that R and F end up measuring the same time gap from two sides.</p>
+
+  <p>The numbers agree that the two pick different people. Taking only the troublemakers' repeat buyers and comparing the order by purchase count with the order by purchase frequency, the two barely move together (Spearman correlation −0.05 to 0.16, where 0 means no relationship). Put simply: take the 100 best regulars by count and the 100 best regulars by frequency and only 9 to 17 people appear on both lists. Use one alone and you miss the other list.</p>
+
+  <p>Customers who bought once have no interval. An interval needs two purchases. If you put the unknown in the middle, a one-time buyer can end up above a two-time buyer, so these customers get the lowest interval score. They have never yet shown whether they buy often.</p>
+
+  <h2><span class="num">08</span>Weights change the size and shape of the cells</h2>
+
+  <div class="cw"><pre><code>score = w_R × R_Score + w_F × F_Score + w_M × M_Score     (w_R + w_F + w_M = 1)</code></pre></div>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Use</th><th>R</th><th>F</th><th>M</th></tr></thead>
+  <tbody><tr><td>Customer value (LTV) first, the default</td><td>0.1</td><td>0.2</td><td>0.7</td></tr><tr><td>What the troublemakers used</td><td>0.2</td><td>0.3</td><td>0.5</td></tr><tr><td>Brands where buying often matters</td><td>0.1</td><td>0.5</td><td>0.4</td></tr><tr><td>Brands that must catch churn fast</td><td>0.4</td><td>0.3</td><td>0.3</td></tr></tbody>
+</table>
+</div>
+
+  <p>Why the default is 0.1 · 0.2 · 0.7. Fashion is not something people buy often, so F cannot carry much weight. R I tested every which way and it did not mean much, but the brand felt that recent buyers should count for more, so 0.1 stayed. There was also the view that R and F measure the same time gap from two sides. So both were kept small and the rest went to M.</p>
+
+  <p>The weights do not change predictive power much. I re-scored the troublemakers' US customers using only orders before the newsletter (through March 6, 2026) and measured how well each scoring lifted the March clickers to the top. The ruler is AUC: pick one clicker and one non-clicker, and it is the probability that the clicker has the higher score. 0.5 is a coin toss, 1 is perfect. Recipients who were buyers: 15,985 and 15,970; clicks 198 and 109.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Weights · F</th><th>3/7</th><th>3/14</th></tr></thead>
+  <tbody><tr><td>0.1 · 0.2 · 0.7, F half and half</td><td>0.638</td><td>0.608</td></tr><tr><td>0.2 · 0.3 · 0.5, F half and half</td><td>0.647</td><td>0.627</td></tr><tr><td>Equal weights, F half and half</td><td>0.657</td><td>0.645</td></tr><tr><td>R dropped</td><td>0.629</td><td>0.595</td></tr><tr><td>F count only / interval only</td><td>0.638 / 0.638</td><td>0.609 / 0.608</td></tr></tbody>
+</table>
+</div>
+
+  <p>However you set them it is about 0.6, give or take. Equal weights are a hair higher; dropping R is a hair lower. The place R holds, not much but not nothing, shows in the numbers too. Any blend of F gives the same result because 88% of recipients bought once. So the weights are not a dial for guessing who will click. They are the dial for <strong>how many people go in the top cell and what shape the whole thing takes</strong>. Apply the troublemakers' cut-offs (09) to their US buyers and change only the weights (before the rules; top, middle and bottom are the groups in 10):</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Weights R · F · M</th><th>Top</th><th>Middle</th><th>Bottom</th><th>Shape</th></tr></thead>
+  <tbody><tr><td>Equal</td><td>5.8%</td><td>37.8%</td><td>56.3%</td><td>Pyramid</td></tr><tr><td>0.2 · 0.3 · 0.5</td><td>7.9%</td><td>37.4%</td><td>54.7%</td><td>Pyramid</td></tr><tr><td>0.1 · 0.2 · 0.7</td><td>12.2%</td><td>43.8%</td><td>44.0%</td><td>Pyramid (on the edge)</td></tr></tbody>
+</table>
+</div>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Weights change the shape (US)" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><rect x="150" y="11" width="12" height="12" rx="2" fill="#bf8329"/><text x="167.0" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Top</text><rect x="210.6" y="11" width="12" height="12" rx="2" fill="#22a37c"/><text x="227.6" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Middle</text><rect x="292.8" y="11" width="12" height="12" rx="2" fill="#4a4336"/><text x="309.8" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Bottom</text><text x="140.0" y="55.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Equal weights</text><rect x="150.0" y="40.0" width="21.8" height="20" fill="#bf8329"><title>Equal weights · 상위 5.8%</title></rect><rect x="173.8" y="40.0" width="142.1" height="20" fill="#22a37c"><title>Equal weights · 중간 37.8%</title></rect><text x="244.9" y="54.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">38%</text><path d="M317.9,40.0 h207.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-207.7 z" fill="#4a4336"><title>Equal weights · 하위 56.3%</title></path><text x="423.8" y="54.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">56%</text><text x="542.0" y="55.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Pyramid</text><text x="140.0" y="89.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">0.2 · 0.3 · 0.5</text><rect x="150.0" y="74.0" width="29.7" height="20" fill="#bf8329"><title>0.2 · 0.3 · 0.5 · 상위 7.9%</title></rect><rect x="181.7" y="74.0" width="140.6" height="20" fill="#22a37c"><title>0.2 · 0.3 · 0.5 · 중간 37.4%</title></rect><text x="252.0" y="88.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">37%</text><path d="M324.3,74.0 h201.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-201.7 z" fill="#4a4336"><title>0.2 · 0.3 · 0.5 · 하위 54.7%</title></path><text x="427.2" y="88.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">55%</text><text x="542.0" y="89.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Pyramid</text><text x="140.0" y="123.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">0.1 · 0.2 · 0.7</text><rect x="150.0" y="108.0" width="45.9" height="20" fill="#bf8329"><title>0.1 · 0.2 · 0.7 · 상위 12.2%</title></rect><text x="172.9" y="122.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">12%</text><rect x="197.9" y="108.0" width="164.7" height="20" fill="#22a37c"><title>0.1 · 0.2 · 0.7 · 중간 43.8%</title></rect><text x="280.2" y="122.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">44%</text><path d="M364.6,108.0 h161.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-161.4 z" fill="#4a4336"><title>0.1 · 0.2 · 0.7 · 하위 44.0%</title></path><text x="447.3" y="122.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">44%</text><text x="542.0" y="123.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Pyramid (edge)</text></svg>
+<div class="figcap">Figure 10 · The more weight on M, the bigger the top cell and the thicker the waist</div>
+</figure>
+
+  <p>The more weight M carries, the bigger the top cell and the thicker the waist. Korea, Japan and Canada tip over into a diamond at 0.1 · 0.2 · 0.7; the US sits on the edge. The weights are not a right answer. They are the dial you set by looking at the shape you want and the size of the VIP cell.</p>
+
+  <p>Giving M 0.7 leaves one problem: resellers. An account that buys in bulk to resell has a big M, so it rises to the top, and the rule that the top 1% by spend are always Champions (09) locks it there. At delivery we did not screen for this separately. Looking at it now, an interquartile-range (IQR) filter is the right tool, but not as is. On the troublemakers' final Korean build, the usual IQR on cumulative quantity (Q3 + 1.5×IQR) gives Q1=1 and Q3=2, so the fence sits at 3.5 items and 5.2% of buyers are flagged. Almost everyone buys one or two, so the fence is far too low. Take the log and use 3×IQR and the fence moves to 9 items: 1,077 buyers (0.75%) are flagged, they are 18.7% of revenue, and 1,024 of the 5,895 Champions. One account bought 200 items in a single order. Whether to keep those 1,077 as top customers and send them VIP messages, or split them out as B2B, is the brand's call, not the model's. The model goes as far as producing the list.</p>
+
+  <h2><span class="num">09</span>Segmenting: rules first, score second</h2>
+
+  <p>The score alone does not cut. The rules below are applied first, and the remaining customers are cut by score.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rules first, score after" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="11.5" fill="#ece5d8" text-anchor="start" font-weight="normal">Rules first, score after</text><rect x="10" y="40" width="98" height="40" rx="6" fill="#bf8329" stroke="#bf8329" stroke-width="1.5"/><text x="59.0" y="65.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">Orders</text><line x1="108" y1="60.0" x2="148" y2="60.0" stroke="#a89e8a" stroke-width="1.5"/><rect x="148" y="40" width="98" height="40" rx="6" fill="none" stroke="#bf8329" stroke-width="1.5"/><text x="197.0" y="65.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">Top 1% spend?</text><line x1="246" y1="60.0" x2="286" y2="60.0" stroke="#a89e8a" stroke-width="1.5"/><text x="266.0" y="55.0" font-size="7.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">no</text><line x1="197.0" y1="80" x2="197.0" y2="106" stroke="#3f86d8" stroke-width="1.5"/><text x="203.0" y="98.0" font-size="9.5" fill="#a89e8a" text-anchor="start" font-weight="normal">yes</text><rect x="158" y="108" width="78" height="28" rx="6" fill="#3f86d8"/><text x="197.0" y="127.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">Champions</text><rect x="286" y="40" width="98" height="40" rx="6" fill="none" stroke="#bf8329" stroke-width="1.5"/><text x="335.0" y="65.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">Past cycle×x?</text><line x1="384" y1="60.0" x2="424" y2="60.0" stroke="#a89e8a" stroke-width="1.5"/><text x="404.0" y="55.0" font-size="7.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">no</text><line x1="335.0" y1="80" x2="335.0" y2="106" stroke="#3f86d8" stroke-width="1.5"/><text x="341.0" y="98.0" font-size="9.5" fill="#a89e8a" text-anchor="start" font-weight="normal">yes</text><rect x="296" y="108" width="78" height="28" rx="6" fill="#3f86d8"/><text x="335.0" y="127.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">Dormant</text><rect x="424" y="40" width="98" height="40" rx="6" fill="none" stroke="#bf8329" stroke-width="1.5"/><text x="473.0" y="65.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">Once, recent?</text><line x1="522" y1="60.0" x2="562" y2="60.0" stroke="#a89e8a" stroke-width="1.5"/><text x="542.0" y="55.0" font-size="7.5" fill="#a89e8a" text-anchor="middle" font-weight="normal">no</text><line x1="473.0" y1="80" x2="473.0" y2="106" stroke="#3f86d8" stroke-width="1.5"/><text x="479.0" y="98.0" font-size="9.5" fill="#a89e8a" text-anchor="start" font-weight="normal">yes</text><rect x="434" y="108" width="78" height="28" rx="6" fill="#3f86d8"/><text x="473.0" y="127.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">New</text><rect x="562" y="40" width="98" height="40" rx="6" fill="#bf8329" stroke="#bf8329" stroke-width="1.5"/><text x="611.0" y="65.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">Score cut-offs</text></svg>
+<div class="figcap">Figure 11 · Ask the three rules first; if none applies, go to the score cut-offs</div>
+</figure>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Rule (first)</th><th>Condition</th><th>Segment</th></tr></thead>
+  <tbody><tr><td>Big spender</td><td>Top 1% by spend</td><td>Champions (always)</td></tr><tr><td>Dormant</td><td>Last purchase older than twice the brand's average repurchase cycle</td><td>Hibernate (always)</td></tr><tr><td>New</td><td>Bought once, and recently (within 60 days for the troublemakers)</td><td>New Customer</td></tr></tbody>
+</table>
+</div>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Score</th><th>Segment</th><th>What to do</th></tr></thead>
+  <tbody><tr><td>0.90 and up</td><td>Champions</td><td>Do not lose them; tell them first, before any perk</td></tr><tr><td>0.80–0.89</td><td>Loyal</td><td>Show them what it takes to become a Champion</td></tr><tr><td>0.60–0.79</td><td>Potential Loyalists</td><td>Pull the next purchase forward</td></tr><tr><td>0.40–0.59</td><td>Promising</td><td>Make the second purchase happen</td></tr><tr><td>0.20–0.39</td><td>Need Attention</td><td>Call them before they leave</td></tr><tr><td>0.10–0.19</td><td>At Risk</td><td>Intervene now</td></tr><tr><td>Below 0.10</td><td>Hibernate</td><td>Decide whether to wake them or send less (11)</td></tr></tbody>
+</table>
+</div>
+
+  <p>This seven-cell table is the current version, refined after the troublemakers. Theirs had five cells: 0.90 and up Champions · 0.80 Loyal · 0.60 Potential Loyalists · 0.30 Promising · below that At Risk, with Hibernate by rule only. All the troublemakers' numbers below use those five cells.</p>
+
+  <p>It matters that the dormant threshold is not fixed to a date like 90 or 180 days. Ninety days means completely different things for a brand bought monthly and a brand bought yearly. The threshold comes from how often that brand's customers actually buy again. When averaging, orders placed within a few days of each other (split payments, add-on orders) are excluded, and the multiplier (2×, 3×) is set per brand.</p>
+
+  <h2><span class="num">10</span>Look at the shape: diamond or pyramid</h2>
+
+  <p>Group the segments into three: top (Champions, Loyal) · middle (Potential Loyalists, Need Attention, At Risk) · bottom (Promising, Hibernate), and compare their sizes. New customers are left out.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four shapes of a customer base" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Bar length = share of customers in that tier (illustrative)</text><rect x="86.2" y="34" width="27.5" height="24" rx="3" fill="#4a4336"><title>Diamond Top 15%</title></rect><text x="6.0" y="51.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">Top</text><rect x="54.2" y="66" width="91.7" height="24" rx="3" fill="#bf8329"><title>Diamond Middle 50%</title></rect><text x="6.0" y="83.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">Middle</text><rect x="67.9" y="98" width="64.2" height="24" rx="3" fill="#4a4336"><title>Diamond Bottom 35%</title></rect><text x="6.0" y="115.0" font-size="11" fill="#a89e8a" text-anchor="start" font-weight="normal">Bottom</text><text x="100.0" y="150.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Diamond</text><rect x="260.8" y="34" width="18.3" height="24" rx="3" fill="#4a4336"><title>Pyramid Top 10%</title></rect><rect x="242.5" y="66" width="55.0" height="24" rx="3" fill="#4a4336"><title>Pyramid Middle 30%</title></rect><rect x="215.0" y="98" width="110.0" height="24" rx="3" fill="#4a4336"><title>Pyramid Bottom 60%</title></rect><text x="270.0" y="150.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Pyramid</text><rect x="389.6" y="34" width="100.8" height="24" rx="3" fill="#4a4336"><title>Inverted Top 55%</title></rect><rect x="412.5" y="66" width="55.0" height="24" rx="3" fill="#4a4336"><title>Inverted Middle 30%</title></rect><rect x="426.2" y="98" width="27.5" height="24" rx="3" fill="#4a4336"><title>Inverted Bottom 15%</title></rect><text x="440.0" y="150.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Inverted</text><rect x="573.3" y="34" width="73.3" height="24" rx="3" fill="#4a4336"><title>Hourglass Top 40%</title></rect><rect x="591.7" y="66" width="36.7" height="24" rx="3" fill="#4a4336"><title>Hourglass Middle 20%</title></rect><rect x="573.3" y="98" width="73.3" height="24" rx="3" fill="#4a4336"><title>Hourglass Bottom 40%</title></rect><text x="610.0" y="150.0" font-size="12.5" fill="#ece5d8" text-anchor="middle" font-weight="normal">Hourglass</text></svg>
+<div class="figcap">Figure 12 · The four shapes, drawn as top, middle and bottom bars</div>
+</figure>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Shape</th><th>Looks like</th><th>Means</th><th>What to do</th></tr></thead>
+  <tbody><tr><td>Diamond</td><td>Middle is largest</td><td>A solid waist</td><td>Move the middle up</td></tr><tr><td>Pyramid</td><td>Bottom > middle > top</td><td>Many come in, few buy again</td><td>Make the second purchase happen</td></tr><tr><td>Inverted</td><td>Top > middle > bottom</td><td>Leaning on regulars, no new customers</td><td>Bring in new customers</td></tr><tr><td>Hourglass</td><td>Top and bottom both larger than the middle</td><td>Split in two</td><td>Build the middle</td></tr></tbody>
+</table>
+</div>
+
+  <p>Why aim for a diamond. The customers a message can move are the middle. The top is already buying, and the bottom does not open mail (the table in 04: Hibernate click rates 0.70% and 0.26%). The waist is where one message is most likely to turn into the next purchase, and the thicker the waist, the more CRM can do. A pyramid is customers brought in by ads who leave without a second purchase, so revenue is chained to ad spend; an inverted pyramid leans on a handful of regulars and breaks the moment they leave. Think of a population. A country of only children does not last, and neither does a country of only the old. The country with a thick working-age band holds up. Customers are the same: the brand holds up when the middle, the people who will keep buying, is thick.</p>
+
+  <p>Measured on the troublemakers' four countries with the rules applied:</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Country</th><th>Top</th><th>Middle</th><th>Bottom</th><th>Shape</th><th>Dormant share</th></tr></thead>
+  <tbody><tr><td>Korea</td><td>15.3%</td><td>26.8%</td><td>57.9%</td><td>Pyramid</td><td>12.7%</td></tr><tr><td>Japan</td><td>8.5%</td><td>48.3%</td><td>43.2%</td><td>Diamond</td><td>10.9%</td></tr><tr><td>US</td><td>8.4%</td><td>24.0%</td><td>67.5%</td><td>Pyramid</td><td>31.7%</td></tr><tr><td>Canada</td><td>7.5%</td><td>12.5%</td><td>80.0%</td><td>Pyramid</td><td>59.5%</td></tr></tbody>
+</table>
+</div>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Customer-base shape in four countries" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><rect x="80" y="11" width="12" height="12" rx="2" fill="#bf8329"/><text x="97.0" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Top</text><rect x="140.6" y="11" width="12" height="12" rx="2" fill="#22a37c"/><text x="157.6" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Middle</text><rect x="222.8" y="11" width="12" height="12" rx="2" fill="#4a4336"/><text x="239.8" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Bottom</text><text x="70.0" y="55.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Korea</text><rect x="80.0" y="40.0" width="63.6" height="20" fill="#bf8329"><title>Korea · 상위 15.3%</title></rect><text x="111.8" y="54.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">15%</text><rect x="145.6" y="40.0" width="111.5" height="20" fill="#22a37c"><title>Korea · 중간 26.8%</title></rect><text x="201.4" y="54.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">27%</text><path d="M259.1,40.0 h236.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-236.9 z" fill="#4a4336"><title>Korea · 하위 57.9%</title></path><text x="379.6" y="54.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">58%</text><text x="512.0" y="55.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Pyramid · dormant 12.7%</text><text x="70.0" y="89.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Japan</text><rect x="80.0" y="74.0" width="35.4" height="20" fill="#bf8329"><title>Japan · 상위 8.5%</title></rect><text x="97.7" y="88.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">8%</text><rect x="117.4" y="74.0" width="200.9" height="20" fill="#22a37c"><title>Japan · 중간 48.3%</title></rect><text x="217.8" y="88.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">48%</text><path d="M320.3,74.0 h175.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-175.7 z" fill="#4a4336"><title>Japan · 하위 43.2%</title></path><text x="410.1" y="88.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">43%</text><text x="512.0" y="89.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Diamond · dormant 10.9%</text><text x="70.0" y="123.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">US</text><rect x="80.0" y="108.0" width="34.9" height="20" fill="#bf8329"><title>US · 상위 8.4%</title></rect><text x="97.5" y="122.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">8%</text><rect x="116.9" y="108.0" width="99.8" height="20" fill="#22a37c"><title>US · 중간 24.0%</title></rect><text x="166.9" y="122.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">24%</text><path d="M218.8,108.0 h276.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-276.8 z" fill="#4a4336"><title>US · 하위 67.5%</title></path><text x="359.2" y="122.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">68%</text><text x="512.0" y="123.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Pyramid · dormant 31.7%</text><text x="70.0" y="157.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Canada</text><rect x="80.0" y="142.0" width="31.2" height="20" fill="#bf8329"><title>Canada · 상위 7.5%</title></rect><rect x="113.2" y="142.0" width="52.0" height="20" fill="#22a37c"><title>Canada · 중간 12.5%</title></rect><text x="139.2" y="156.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">12%</text><path d="M167.2,142.0 h328.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-328.8 z" fill="#4a4336"><title>Canada · 하위 80.0%</title></path><text x="333.6" y="156.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">80%</text><text x="512.0" y="157.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">Pyramid · dormant 59.5%</text></svg>
+<div class="figcap">Figure 13 · Same brand, same arithmetic, a different shape in every country</div>
+</figure>
+
+  <p>Same brand, same arithmetic, and the shape differs by market. The US and Canada are bottom-heavy because so many customers are dormant. Their homework is not VIP perks but the second purchase. The shape sets the task.</p>
+
+  <p>One caution. The shape is sensitive to the cut-off table. Korea was a diamond in the February build (Promising cut at 0.40) at 15.2 / 43.7 / 41.1, and with the same scores became the pyramid in the table above in the final build (Promising cut at 0.30), because widening the Promising cell moves that many people from the waist to the bottom. Cut the same scores with today's seven cells and all four countries come out diamonds whatever the weights. <strong>Set the cut-offs and the weights together, and read the shape only after the rules in 09 are applied.</strong></p>
+
+  <h2><span class="num">11</span>Follow the change: who went where</h2>
+
+  <p>A segment table is one photograph. The real information appears when you lay two of them on top of each other. Re-score every month, or at least every quarter, with the same cut-offs, and tabulate where the people in each cell last time went this time. That is the transition table.</p>
+
+  <p>Below, the code in 12 was run twice, unchanged, on the troublemakers' US order table: December 6, 2025 and March 6, 2026, three months apart, 65,144 buyers as of December. This is an example rebuilt with the code in this piece, not the history used at delivery.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>December cell (people)</th><th>Still there after 3 months</th><th>Went dormant</th><th>Bought in between</th></tr></thead>
+  <tbody><tr><td>Champions (1,963)</td><td>87.2%</td><td>8.8%</td><td>5.4%</td></tr><tr><td>Loyal (3,115)</td><td>73.9%</td><td>19.8%</td><td>2.9%</td></tr><tr><td>Potential Loyalists (5,097)</td><td>75.2%</td><td>18.0%</td><td>1.4%</td></tr><tr><td>Promising (5,170)</td><td>79.9%</td><td>16.2%</td><td>1.2%</td></tr><tr><td>Need Attention (4,861)</td><td>77.7%</td><td>20.0%</td><td>0.9%</td></tr><tr><td>At Risk (399)</td><td>51.1%</td><td>47.9%</td><td>1.0%</td></tr><tr><td>Hibernate (41,688)</td><td>99.4%</td><td>99.4%</td><td>0.6%</td></tr></tbody>
+</table>
+</div>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 284" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where each segment went after three months" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><rect x="150" y="11" width="12" height="12" rx="2" fill="#4a4336"/><text x="167.0" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Stayed</text><rect x="232.2" y="11" width="12" height="12" rx="2" fill="#bf8329"/><text x="249.2" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Moved up</text><rect x="328.79999999999995" y="11" width="12" height="12" rx="2" fill="#22a37c"/><text x="345.8" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Moved down</text><rect x="439.79999999999995" y="11" width="12" height="12" rx="2" fill="#3f86d8"/><text x="456.8" y="21.0" font-size="11.5" fill="#a89e8a" text-anchor="start" font-weight="normal">Went dormant</text><text x="140.0" y="55.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Champions (1,963)</text><rect x="150.0" y="40.0" width="336.6" height="20" fill="#4a4336"><title>Champions (1,963) · 그대로 87.2%</title></rect><text x="318.3" y="54.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">87%</text><rect x="488.6" y="40.0" width="15.8" height="20" fill="#22a37c"><title>Champions (1,963) · 아래로 4.1%</title></rect><path d="M506.4,40.0 h30.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-30.0 z" fill="#3f86d8"><title>Champions (1,963) · 잠든으로 8.8%</title></path><text x="523.4" y="54.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">9%</text><text x="552.0" y="55.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 5.4%</text><text x="140.0" y="89.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Loyal (3,115)</text><rect x="150.0" y="74.0" width="283.8" height="20" fill="#4a4336"><title>Loyal (3,115) · 그대로 73.9%</title></rect><text x="291.9" y="88.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">74%</text><rect x="435.8" y="74.0" width="11.1" height="20" fill="#bf8329"><title>Loyal (3,115) · 위로 2.9%</title></rect><rect x="448.9" y="74.0" width="13.1" height="20" fill="#22a37c"><title>Loyal (3,115) · 아래로 3.4%</title></rect><path d="M464.0,74.0 h72.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-72.0 z" fill="#3f86d8"><title>Loyal (3,115) · 잠든으로 19.8%</title></path><text x="502.0" y="88.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">20%</text><text x="552.0" y="89.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 2.9%</text><text x="140.0" y="123.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Potential (5,097)</text><rect x="150.0" y="108.0" width="288.8" height="20" fill="#4a4336"><title>Potential (5,097) · 그대로 75.2%</title></rect><text x="294.4" y="122.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">75%</text><rect x="440.8" y="108.0" width="5.0" height="20" fill="#bf8329"><title>Potential (5,097) · 위로 1.3%</title></rect><rect x="447.8" y="108.0" width="20.7" height="20" fill="#22a37c"><title>Potential (5,097) · 아래로 5.4%</title></rect><path d="M470.5,108.0 h65.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-65.1 z" fill="#3f86d8"><title>Potential (5,097) · 잠든으로 18.0%</title></path><text x="505.1" y="122.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">18%</text><text x="552.0" y="123.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 1.4%</text><text x="140.0" y="157.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Promising (5,170)</text><rect x="150.0" y="142.0" width="306.8" height="20" fill="#4a4336"><title>Promising (5,170) · 그대로 79.9%</title></rect><text x="303.4" y="156.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">80%</text><rect x="458.8" y="142.0" width="4.6" height="20" fill="#bf8329"><title>Promising (5,170) · 위로 1.2%</title></rect><rect x="465.4" y="142.0" width="10.4" height="20" fill="#22a37c"><title>Promising (5,170) · 아래로 2.7%</title></rect><path d="M477.8,142.0 h58.2 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-58.2 z" fill="#3f86d8"><title>Promising (5,170) · 잠든으로 16.2%</title></path><text x="508.9" y="156.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">16%</text><text x="552.0" y="157.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 1.2%</text><text x="140.0" y="191.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Need attention (4,861)</text><rect x="150.0" y="176.0" width="298.4" height="20" fill="#4a4336"><title>Need attention (4,861) · 그대로 77.7%</title></rect><text x="299.2" y="190.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">78%</text><rect x="450.4" y="176.0" width="3.5" height="20" fill="#bf8329"><title>Need attention (4,861) · 위로 0.9%</title></rect><rect x="455.8" y="176.0" width="5.4" height="20" fill="#22a37c"><title>Need attention (4,861) · 아래로 1.4%</title></rect><path d="M463.2,176.0 h72.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-72.8 z" fill="#3f86d8"><title>Need attention (4,861) · 잠든으로 20.0%</title></path><text x="501.6" y="190.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">20%</text><text x="552.0" y="191.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 0.9%</text><text x="140.0" y="225.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">At risk (399)</text><rect x="150.0" y="210.0" width="197.2" height="20" fill="#4a4336"><title>At risk (399) · 그대로 51.1%</title></rect><text x="248.6" y="224.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">51%</text><rect x="349.2" y="210.0" width="3.9" height="20" fill="#bf8329"><title>At risk (399) · 위로 1.0%</title></rect><path d="M355.1,210.0 h180.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-180.9 z" fill="#3f86d8"><title>At risk (399) · 잠든으로 47.9%</title></path><text x="447.6" y="224.0" font-size="11" fill="#0d0b08" text-anchor="middle" font-weight="normal">48%</text><text x="552.0" y="225.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 1.0%</text><text x="140.0" y="259.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Dormant (41,688)</text><rect x="150.0" y="244.0" width="385.7" height="20" fill="#4a4336"><title>Dormant (41,688) · 그대로 99.4%</title></rect><text x="342.8" y="258.0" font-size="11" fill="#ece5d8" text-anchor="middle" font-weight="normal">99%</text><rect x="537.7" y="244.0" width="1.9" height="20" fill="#bf8329"><title>Dormant (41,688) · 위로 0.5%</title></rect><text x="552.0" y="259.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">bought in between 0.6%</text></svg>
+<div class="figcap">Figure 14 · Where each December cell went after three months. Blue is the share that went dormant</div>
+</figure>
+
+  <p>How to read it. In three months 8.8% of Champions and 19.8% of Loyal went dormant. Those people are this month's list. Nearly half of At Risk (47.9%) go dormant within three months, which is why that cell's task is "intervene now". Hibernate stays put at 99.4% and buys at 0.6% in between, so the expected value of a wake-up message is that low. The 2,851 new customers split almost three ways after three months: Potential Loyalists 30.6%, Promising 34.7%, Need Attention 30.1%. One message to the "new" cell will not do. Whether there was a second purchase within the first 60 days is what splits the three.</p>
+
+  <figure class="fig">
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="New customers (2,851) split three ways after three months" font-family="IBM Plex Mono, ui-monospace, Apple SD Gothic Neo, monospace"><text x="16.0" y="20.0" font-size="12" fill="#a89e8a" text-anchor="start" font-weight="normal">New customers (2,851) split three ways after three months</text><text x="100.0" y="59.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Potential</text><path d="M110.0,44.0 h295.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-295.9 z" fill="#bf8329"><title>Potential 30.6%</title></path><text x="417.9" y="59.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">30.6%</text><text x="100.0" y="91.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Promising</text><path d="M110.0,76.0 h336.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-336.1 z" fill="#bf8329"><title>Promising 34.7%</title></path><text x="458.1" y="91.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">34.7%</text><text x="100.0" y="123.0" font-size="12.5" fill="#ece5d8" text-anchor="end" font-weight="normal">Need attention</text><path d="M110.0,108.0 h291.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-291.0 z" fill="#bf8329"><title>Need attention 30.1%</title></path><text x="413.0" y="123.0" font-size="12" fill="#ece5d8" text-anchor="start" font-weight="normal">30.1%</text></svg>
+<div class="figcap">Figure 15 · Where the 2,851 new customers went after three months. An almost even three-way split</div>
+</figure>
+
+  <p>The transition table is a sum of cells. The real work is done with lists of the people who moved. Pull three lists every month: the people who moved up (what was sent to them and what they bought just before), the people who fell from the top to dormant (call them first), and the new customers who rose to Potential Loyalists (which path produced the second purchase). Those three lists are next month's material.</p>
+
+  <p>This example used the code's default dormant multiplier of 2, so 64.0% were already dormant as of December. Raising the multiplier to fit the brand brings that share down (09). Whatever you change, multiplier, weights or cut-offs, do not compare transition tables across the month you changed it. As Korea went from diamond to pyramid on one cut-off change (10), what changed was the ruler, not the customers.</p>
+
+  <p>When the shape changes, read it and act like this.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Change in shape</th><th>Suspect first</th><th>How to read it</th><th>What to do</th></tr></thead>
+  <tbody><tr><td>Top cell suddenly grew</td><td>The data</td><td>Mixed currencies, or resellers and bulk promotion buys. The 505 in 05 were this</td><td>Check the raw data before using the segments</td></tr><tr><td>Diamond → pyramid</td><td>An acquisition campaign, a cut-off change</td><td>New customers arrived all at once and swelled the bottom, or the waist leaked downward</td><td>Second purchase for New and Promising. If the cut-offs changed, the comparison is void</td></tr><tr><td>Diamond → inverted</td><td>Acquisition stopped</td><td>No new customers are coming; only existing ones remain</td><td>Check acquisition channels, watch for regulars leaving</td></tr><tr><td>Into an hourglass</td><td>The middle leaving</td><td>The waist split up and down</td><td>Find where the waist went in the transition table, then a middle-only offer</td></tr><tr><td>Same shape, different people</td><td>Normal turnover</td><td>Invisible if you only look at cell sizes</td><td>Read the transition table. This is the usual state</td></tr></tbody>
+</table>
+</div>
+
+  <p>Lay the month the shape changed over the campaign calendar. If there was an acquisition campaign, a pyramid is a result, not an accident. If nothing happened and the shape still changed, that is when something happened to the data or to the customers.</p>
+
+  <h2><span class="num">12</span>All together: one page of code</h2>
+
+  <div class="cw"><pre><code>import pandas as pd
+
+def rfm(orders, today, w=(0.1, 0.2, 0.7), blend=0.5, new_days=60, dormant_x=2):
+    &quot;&quot;&quot;orders: paid orders only, one row = one order sheet (user, order_id, order_dt, amount, one currency)&quot;&quot;&quot;
+    g = orders.groupby(&quot;user&quot;).agg(n=(&quot;order_id&quot;, &quot;nunique&quot;), first=(&quot;order_dt&quot;, &quot;min&quot;),
+                                   last=(&quot;order_dt&quot;, &quot;max&quot;), M=(&quot;amount&quot;, &quot;sum&quot;))
+    g[&quot;R&quot;] = (today - g[&quot;last&quot;]).dt.days
+    gap = (g[&quot;last&quot;] - g[&quot;first&quot;]).dt.days / (g[&quot;n&quot;] - 1).where(g[&quot;n&quot;] &gt; 1)   # no interval for one-time buyers
+    mm = lambda s: (s - s.min()) / (s.max() - s.min())
+    g[&quot;F&quot;] = blend * mm(g[&quot;n&quot;] - 1) + (1 - blend) * (1 - mm(gap.fillna(gap.max())))   # half count + half interval
+    pct = lambda s, up=True: s.rank(pct=True, ascending=up)                          # percentile within the brand, 0 to 1
+    g[&quot;score&quot;] = w[0] * pct(g[&quot;R&quot;], up=False) + w[1] * pct(g[&quot;F&quot;]) + w[2] * pct(g[&quot;M&quot;])
+    top1, cycle = g[&quot;M&quot;].quantile(0.99), gap.mean()                                  # big-spender line · average repurchase cycle
+
+    def seg(r):
+        if r.M &gt;= top1:                  return &quot;Champions&quot;        # rules first
+        if r.R &gt; cycle * dormant_x:      return &quot;Hibernate&quot;
+        if r.n == 1 and r.R &lt;= new_days: return &quot;New Customer&quot;
+        s = r.score                                                 # then the score cut-offs
+        return (&quot;Champions&quot; if s &gt;= .9 else &quot;Loyal Customers&quot; if s &gt;= .8 else &quot;Potential Loyalists&quot; if s &gt;= .6
+                else &quot;Promising&quot; if s &gt;= .4 else &quot;Need Attention&quot; if s &gt;= .2 else &quot;At Risk&quot; if s &gt;= .1 else &quot;Hibernate&quot;)
+
+    g[&quot;segment&quot;] = g.apply(seg, axis=1)
+    return g</code></pre></div>
+
+  <p>Twenty lines. The transition table in 11 is this function run on two dates with the results laid over each other. The same function, with its weights, blend, dormant multiplier and cut-offs all exposed as parameters, is published as an MCP and CLI, <a href="https://github.com/caffreywlee-decaff/lambency_rfm">lambency_rfm</a>. Feed it a CSV of orders and it returns segments, shape and transition table, and a test confirms it produces the same segments as these twenty lines. The hard part is not this code but the comment on its first line, paid orders only, one order sheet, one currency, kept true in a real order table, and before that, whether "user" is really one person (05).</p>
+
+  <h2><span class="num">13</span>Do not</h2>
+
+  <ul>
+    <li><strong>Do not count payment attempts or cancellations as purchases.</strong> The table in 05 is the reason.</li>
+    <li><strong>Do not mix currencies.</strong> 79% of the February build's US Champions were a mirage (05).</li>
+    <li><strong>Do not cut R, F and M into quintiles separately.</strong> When most customers bought once, F collapses to one bin (03).</li>
+    <li><strong>Do not fix the dormant threshold to a date.</strong> Take it from the brand's repurchase cycle (09).</li>
+    <li><strong>Do not judge the shape from the score alone.</strong> One cut-off change turned Korea from diamond to pyramid (10).</li>
+    <li><strong>If M carries the weight, look at resellers.</strong> The usual IQR does not work on a distribution piled up at 1 (08).</li>
+    <li><strong>Do not look at the shape and skip the transition table.</strong> The cells can stay the same size while the people change (11).</li>
+    <li><strong>Do not read a segment gap as an effect.</strong> 04 is a difference in response to the same email. Whether sending by segment lifts anything</li>
+    <li>needs its own experiment.</li>
+  </ul>
+
+  <h2><span class="num">14</span>Checklist</h2>
+
+  <div class="cw"><pre><code>[ ] One customer = one member (were members split across channels merged first?)
+[ ] One purchase = one order sheet, paid orders only, one currency
+[ ] R and M as percentiles within the brand (0 to 1)
+[ ] F = half count (0 to 1) + half interval (0 to 1, shorter is higher) → percentile
+[ ] Weights chosen by looking at the VIP cell size and the shape (default 0.1 / 0.2 / 0.7)
+[ ] If M carries the weight, pull a separate reseller list (log IQR)
+[ ] Rules first: top 1% → Champions, repurchase cycle × multiplier → Hibernate, one recent first purchase → New
+[ ] The rest by the score cut-off table
+[ ] Read the top / middle / bottom shape and set the task
+[ ] Re-score monthly or quarterly with the same cut-offs and build the transition table
+[ ] Pull three lists: moved up · fell from top to dormant · rose from new
+[ ] After the first send, check that response falls in segment order</code></pre></div>
+
+  <p>The arithmetic runs in Excel. The hard part is 05: deciding what counts as a purchase in the order table and merging scattered members into one person. Doing that work to fit a company's own data is what we do.</p>
+
+  <p class="note">Method: RFM builds for Korea's sunglasses troublemakers: Korea (144,438 buyers, last purchase 2026-02-27), the US (64,304) and
+Canada (6,983, both through 2026-03-20) from the latest per-country builds; Japan (28,475, 2026-02-22) from the four-country combined build
+(2026-02). The combined build's US and Canada figures were not used because won amounts were mixed in (the 505-buyer case in 05 was measured
+on that build). One-time-buyer share · F quintiles · shape · dormant share · shape by weights (before rules, the troublemakers' five-cell
+cut-offs) · count/interval Spearman (repeat buyers) · reseller IQR (final Korean build, cumulative quantity, log1p, Q3+3×IQR). Weight test
+= from the US order table (2022-11-07 to 2026-03-20), paid member orders only, R, F and M rebuilt through 2026-03-06, AUC on clicks among
+newsletter recipients who were buyers. Newsletters = the 2026-03-07 and 03-14 sends, recipients matched to a segment via the subscriber list
+and customer emails (latest US build), click-rate intervals Wilson 95%. Transition table = the code in 12 run on the US order table at
+2025-12-06 and 2026-03-06.
+Figure 2 = synthetic data (f(x)=sin 2πx+0.5x, σ=0.3, n=200, 300 repeats), scikit-learn DecisionTree, Bagging and GradientBoosting, bias² and
+variance at the same 200 test points. Figures 1, 4, 8, 9, 11 and 12 are diagrams (not measurements); Figure 3 is the four values from the
+hicce record; every other figure is drawn from the numbers in the tables above (20편_그림.py from 20편_집계.json). Shape definition = top
+(Champions, Loyal) · middle (Potential Loyalists, Need Attention, At Risk) · bottom (Promising, Hibernate), new customers excluded, diamond
+when the middle is largest. No customer-level data was used (aggregates only).
+References: Breiman, L. (1996) Bagging predictors, Machine Learning 24 · Freund & Schapire (1997) JCSS 55 · Friedman (2001) Greedy function
+approximation, Annals of Statistics 29 · Bauer & Kohavi (1999) An empirical comparison of voting classification algorithms, Machine Learning
+36 · Chen & Guestrin (2016) XGBoost, KDD · Ke et al. (2017) LightGBM, NeurIPS · Grinsztajn, Oyallon & Varoquaux (2022) Why do tree-based
+models still outperform deep learning on typical tabular data?, NeurIPS · Sculley et al. (2015) Hidden technical debt in machine learning
+systems, NeurIPS · Netflix Tech Blog (2012) Netflix Recommendations: Beyond the 5 stars: the winning ensemble was never put into production;
+only the two methods from the 2007 progress prize (matrix factorization and RBM) were.</p>
+
+  <!-- RELATED:START -->
+  <nav class="related" aria-label="Related reading">
+    <div class="lb">Related reading</div>
+    <a class="ritem" href="/blog/en/21-returning-customer.html"><span class="rno">21</span><span class="rtit">They say you sell it once. The books say the customer came back</span></a>
+    <a class="ritem" href="/blog/en/15-ecommerce-ad-maintenance.html"><span class="rno">15</span><span class="rtit">Raise it to stand still. E-commerce advertising is not a growth cost</span></a>
+    <a class="ritem" href="/blog/en/10-customer-ledger-split.html"><span class="rno">10</span><span class="rtit">The same customer is a different person in every system</span></a>
+  </nav>
+  <!-- RELATED:END -->
+
+  <div class="next">
+    <div class="lb">Next · weekly</div>
+    <p>Same method, different industry. The bottleneck differs every time — finding that difference is what this series does.</p>
+  </div>
+
+  <div class="subscribe">
+    <div class="lb">DeepCaffein · One a week</div>
+    <p>One industry, one bottleneck, public data only — straight to your inbox. Nothing else, ever.</p>
+    <form action="https://docs.google.com/forms/d/e/1FAIpQLSdK7tBmhNmSeO3R9ocAe332nYVgY_u9UtwagNR4wsaq055ACA/formResponse" method="POST" target="subscribe_sink"
+          onsubmit="setTimeout(()=>{this.style.display='none';this.parentElement.querySelector('.ok').style.display='block'},150)">
+      <input type="email" name="entry.332090966" placeholder="Email address" required>
+      <input type="text" name="entry.1612706788" placeholder="Company or industry (optional)">
+      <button type="submit">SUBSCRIBE</button>
+    </form>
+    <iframe name="subscribe_sink" style="display:none"></iframe>
+    <div class="ok">You're in. See you at the next piece.</div>
+  </div>
+
+  <div class="cta">
+    <p>This is as far as public data can see. Repurchase, incrementality, attribution — <strong>the numbers that change decisions live inside your own data, and making them countable is what Lambency does.</strong></p>
+    <a href="mailto:caffrey.w.lee@gmail.com">caffrey.w.lee@gmail.com</a>
+  </div>
+
+</div>
+</article>
+
+<footer>
+  <svg viewBox="0 0 132 132" aria-hidden="true">
+    <g transform="translate(66,66)">
+      <path d="M 25.7 -30.6 A 40 40 0 0 1 20 34.6" fill="none" stroke="#f5d489" stroke-width="3.6" stroke-linecap="round" opacity=".7"/>
+      <g transform="rotate(35)">
+        <path d="M 0 -42 L 7.2 4.4 L -7.2 4.4 Z" fill="#f2cf8a" opacity=".7"/>
+        <path d="M 0 24 L 5.2 4.4 L -5.2 4.4 Z" fill="#c98a2e" opacity=".5"/>
+      </g>
+      <circle r="4.4" fill="#fdf3d7" opacity=".8"/>
+    </g>
+  </svg>
+  <p>© MMXXVI Lambency · DeepCaffein</p>
+</footer>
+
+<!-- Cloudflare Web Analytics — 쿠키 미사용, 동의 배너 불필요 -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "41e57f5bc21948e5b31967d7e66641e7"}'></script>
+</body>
+</html>
