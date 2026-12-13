@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoring 15 Taiwanese mayoral races: the largest errors were in counties with no polls | Lambency</title>
+<meta name="description" content="We compared our forecasts for 15 races in Taiwan's November 2026 local elections with the count. We called 11 winners with a mean error of 3.95pp, lower than the last election carried forward (6.64pp) or a simple poll average (5.55pp). We overestimated the DPP in 12 races, however, and the two largest errors, Penghu and Nantou, were in counties where no poll was published.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lambency">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html">
+<meta property="og:title" content="Scoring 15 Taiwanese mayoral races: the largest errors were in counties with no polls">
+<meta property="og:description" content="We compared our forecasts for 15 races in Taiwan's November 2026 local elections with the count. We called 11 winners with a mean error of 3.95pp, lower than the last election carried forward (6.64pp) or a simple poll average (5.55pp).">
+<meta property="og:image" content="https://lambency-data.github.io/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scoring 15 Taiwanese mayoral races: the largest errors were in counties with no polls">
+<meta name="twitter:description" content="We compared our forecasts for 15 races in Taiwan's November 2026 local elections with the count. We called 11 winners with a mean error of 3.95pp, lower than the last election carried forward (6.64pp) or a simple poll average (5.55pp).">
+<meta name="twitter:image" content="https://lambency-data.github.io/assets/og-en.png">
+<link rel="canonical" href="https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html">
+<link rel="alternate" hreflang="ko" href="https://lambency-data.github.io/blog/23-taiwan-local-elections-scored.html">
+<link rel="alternate" hreflang="en" href="https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html">
+<link rel="alternate" hreflang="x-default" href="https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<meta name="keywords" content="data consulting, data analytics, growth analytics, CRM analytics, experiment design, A/B testing, causal inference, incrementality, marketing measurement, RFM analysis, LTV modeling, retention analysis, customer segmentation, data infrastructure, customer data platform, LLM agents, applied AI, CDP implementation, data cleansing, data cleaning, data preprocessing, data integration, data quality, data warehouse, ETL pipeline">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html#post",
+   "headline": "Scoring 15 Taiwanese mayoral races: the largest errors were in counties with no polls",
+   "url": "https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html",
+   "datePublished": "2026-12-14",
+   "dateModified": "2026-12-14",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://lambency-data.github.io/#caff"
+   },
+   "publisher": {
+    "@id": "https://lambency-data.github.io/#organization"
+   },
+   "image": "https://lambency-data.github.io/assets/og-en.png",
+   "isPartOf": {
+    "@id": "https://lambency-data.github.io/blog/#blog"
+   },
+   "keywords": "data consulting, growth analytics, experiment design, incrementality, Taiwan local elections, election forecasting, poll bias, statistical model, forecast error, Korea 2028 election, public data",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lambency-data.github.io/blog/en/23-taiwan-local-elections-scored.html"
+   }
+  },
+  {
+   "@type": "ProfessionalService",
+   "@id": "https://lambency-data.github.io/#organization",
+   "name": "Lambency",
+   "url": "https://lambency-data.github.io/",
+   "logo": "https://lambency-data.github.io/assets/logo.svg",
+   "image": "https://lambency-data.github.io/assets/og-en.png",
+   "description": "We compared our forecasts for 15 races in Taiwan's November 2026 local elections with the count. We called 11 winners with a mean error of 3.95pp, lower than the last election carr",
+   "email": "caffrey.w.lee@gmail.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Seoul",
+    "addressCountry": "KR"
+   },
+   "areaServed": [
+    {
+     "@type": "Country",
+     "name": "South Korea"
+    },
+    {
+     "@type": "Country",
+     "name": "United States"
+    }
+   ],
+   "knowsAbout": [
+    "데이터 컨설팅",
+    "데이터 분석",
+    "그로스 애널리틱스",
+    "CRM 분석",
+    "고객 데이터 분석",
+    "실험 설계",
+    "A/B 테스트",
+    "인과추론",
+    "증분 측정",
+    "마케팅 성과 측정",
+    "RFM 분석",
+    "LTV 예측",
+    "리텐션 분석",
+    "고객 세그먼테이션",
+    "데이터 인프라",
+    "CDP",
+    "데이터 파이프라인",
+    "LLM 에이전트",
+    "응용 AI",
+    "AI 컨설팅",
+    "data consulting",
+    "data analytics",
+    "growth analytics",
+    "CRM analytics",
+    "experiment design",
+    "A/B testing",
+    "causal inference",
+    "incrementality",
+    "marketing measurement",
+    "RFM analysis",
+    "LTV modeling",
+    "retention analysis",
+    "customer segmentation",
+    "data infrastructure",
+    "customer data platform",
+    "LLM agents",
+    "applied AI",
+    "CDP 구축",
+    "고객 데이터 플랫폼",
+    "데이터 클렌징",
+    "데이터 정제",
+    "데이터 전처리",
+    "데이터 통합",
+    "데이터 품질",
+    "고객 데이터 통합",
+    "데이터 웨어하우스",
+    "ETL 파이프라인",
+    "CDP implementation",
+    "data cleansing",
+    "data cleaning",
+    "data preprocessing",
+    "data integration",
+    "data quality",
+    "data warehouse",
+    "ETL pipeline"
+   ],
+   "sameAs": [
+    "https://linkedin.com/in/caffrey-lee/",
+    "https://github.com/decaff46"
+   ],
+   "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Services",
+    "itemListElement": [
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "그로스 · CRM 애널리틱스",
+       "alternateName": "Growth & CRM Analytics"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "실험 설계 · 인과추론",
+       "alternateName": "Experiment Design & Causal Inference"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "응용 AI · LLM 에이전트",
+       "alternateName": "Applied AI & LLM Agents"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "데이터 인프라 · CDP",
+       "alternateName": "Data Infrastructure & CDP"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://lambency-data.github.io/#caff",
+   "name": "Caff",
+   "affiliation": {
+    "@id": "https://lambency-data.github.io/#organization"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="../../index.html" aria-label="Lambency home">
+    <svg viewBox="0 0 132 132" aria-hidden="true">
+      <g transform="translate(66,66)">
+        <path d="M 25.7 -30.6 A 40 40 0 0 1 20 34.6" fill="none" stroke="#f5d489" stroke-width="3.6" stroke-linecap="round" opacity=".95"/>
+        <path d="M 10.1 57.1 A 58 58 0 0 1 -56 -15" fill="none" stroke="#f2cf8a" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+        <g transform="rotate(35)">
+          <path d="M 0 -42 L 7.2 4.4 L -7.2 4.4 Z" fill="#f2cf8a"/>
+          <path d="M 0 24 L 5.2 4.4 L -5.2 4.4 Z" fill="#c98a2e" opacity=".6"/>
+        </g>
+        <circle r="4.4" fill="#fdf3d7"/>
+      </g>
+    </svg>
+    <span>LAMBENCY</span>
+  </a>
+  <nav>
+    <a href="../../index.html#practice">Practice</a>
+    <a href="../../engagements.html">Engagements</a>
+    <a href="../../index.html#work">Work</a>
+    <a href="index.html">Insights (DeepCaffein)</a>
+    <a href="../bytemescan.html">bytemescan</a>
+    <a href="../../byteme/blog/">byteme</a>
+    <a href="../../index.html#contact">Contact</a>
+    <a class="langlink" href="../23-taiwan-local-elections-scored.html">KO</a>
+  </nav>
+</header>
+
+<article>
+<div class="wrap">
+  <div class="kicker">DeepCaffein · Public Data Series · 23 · Taiwan</div>
+  <h1>Scoring 15 Taiwanese mayoral races:<br>the largest errors were in counties with no polls
+    <span class="h1sub">Taiwan's county and city elections, November 28, 2026 · a forecast finalized three days before the vote, compared with the count · 11 of 15 winners · mean error 3.95pp</span>
+  </h1>
+  <div class="meta">
+    Caff · December 2026<br>
+    Data used — vote-share forecasts for 16 Taiwanese mayoral and county magistrate races, finalized on November 25, 2026, and the count (English Wikipedia results table, citing the Central Election Commission; scored December 1, 2026). Polls from the per-county poll tables on Chinese-language Wikipedia. A statistical model; no AI persona responses were used. <strong>Zero internal data.</strong>
+  </div>
+
+  <div class="lede">
+    <p>Taiwan elected 22 mayors and county magistrates on November 28, 2026. On November 25, three days before the vote, we
+finalized vote-share forecasts for the 16 races in which both the Democratic Progressive Party (DPP) and the Kuomintang
+(KMT) fielded candidates, and we compared them with the count the day after the election. In piece 19 we said we would
+publish the Taiwan figures after the local ban on publishing polls had ended. The ban has ended, and the results follow.</p>
+  </div>
+
+  <p>We called <strong>11</strong> of the 15 scored winners. Measured on the DPP's share of the two-party vote, the mean
+error was <strong>3.95pp</strong>, lower than repeating the last election (6.64pp) or using a simple poll average (5.55pp).
+We overestimated the DPP in <strong>12</strong> of the 15 races, however, and the two largest errors, Penghu (+8.0pp) and
+Nantou (+7.9pp), were in counties where <strong>no</strong> poll was published before the election.</p>
+
+  <p>After the election we reran the same model on data from up to two months earlier. Over that period, the forecasts for
+the four counties that never had a poll each rose by <strong>4.5 to 4.6pp</strong>. No new data on those counties came in
+during that time, and the increase matched the change in a national adjustment estimated from other counties' polls.</p>
+
+  <h2><span class="num">01</span>Each forecast combined county lean, a national adjustment and local polls</h2>
+
+  <p>The forecast target is the DPP candidate's share of the combined DPP and KMT vote in each county or city, with a value
+above 50% counted as a DPP win. We forecast the 16 races in which both parties ran candidates. Hsinchu County was excluded
+from scoring because the top two finishers were the DPP and an independent, so a two-party share could not be compared.
+It was nonetheless a wrong call: we forecast a KMT win (DPP at 44.3%), and the DPP candidate won with 57.3%. Across all 16
+races, we called 11 winners.</p>
+
+  <p>Each forecast is a weighted combination of a county's structural lean, a national adjustment and the county's own polls.
+The structural lean is the average gap between the county's DPP vote share and the national average in the 2018 and 2022
+local elections and the 2024 presidential election, with 13% of it replaced by a demographic regression on indigenous and
+Hakka population shares, income and related variables. The national adjustment is the average gap between 2026 polls and
+structural lean across the 12 counties that had polls, and it is added equally to every county. Three days before the
+election it stood at −0.67pp. The weight on a county's own polls rises with the number of polls: 74% for New Taipei, which
+had 17, and 0% for counties with none. A forecast for a county without polls is therefore determined entirely by its
+structural lean and the national adjustment.</p>
+
+  <p>The model is statistical and does not use responses from AI personas. Before the election we set two benchmarks: the
+previous election's result carried forward, and a simple average of the county's polls. The model is worth using only if
+its error is lower than both.</p>
+
+  <p>Taiwan prohibits publishing polls in the ten days before an election, which this time took effect on November 18. The
+last poll we collected completed fieldwork on November 16, and 84 polls met our screening criteria and entered the
+forecast.</p>
+
+  <h2><span class="num">02</span>We called 11 of 15 winners, with a lower error than both benchmarks</h2>
+
+  <p>Table 1 is sorted from the lowest actual DPP share to the highest. A positive error means the forecast overstated the
+DPP's share.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>County / city</th><th>Forecast</th><th>Actual</th><th>Error</th><th>Winner</th><th>Polls</th></tr></thead>
+  <tbody><tr><td>Taitung</td><td>38.7</td><td>37.2</td><td>+1.5</td><td>right</td><td>3</td></tr><tr><td>Nantou</td><td>45.4</td><td>37.5</td><td>+7.9</td><td>right</td><td>0</td></tr><tr><td>Miaoli</td><td>41.4</td><td>37.8</td><td>+3.6</td><td>right</td><td>0</td></tr><tr><td>Penghu</td><td>50.6</td><td>42.6</td><td>+8.0</td><td>wrong</td><td>0</td></tr><tr><td>Taoyuan</td><td>48.8</td><td>44.3</td><td>+4.5</td><td>right</td><td>4</td></tr><tr><td>Taipei</td><td>50.7</td><td>46.0</td><td>+4.7</td><td>wrong</td><td>11</td></tr><tr><td>Keelung</td><td>48.8</td><td>48.1</td><td>+0.7</td><td>right</td><td>9</td></tr><tr><td>New Taipei</td><td>50.2</td><td>48.5</td><td>+1.7</td><td>wrong</td><td>17</td></tr><tr><td>Yunlin</td><td>51.8</td><td>50.0</td><td>+1.8</td><td>right</td><td>1</td></tr><tr><td>Taichung</td><td>46.3</td><td>51.2</td><td>−4.9</td><td>wrong</td><td>9</td></tr><tr><td>Changhua</td><td>57.1</td><td>53.1</td><td>+4.0</td><td>right</td><td>4</td></tr><tr><td>Kaohsiung</td><td>57.3</td><td>53.6</td><td>+3.7</td><td>right</td><td>14</td></tr><tr><td>Tainan</td><td>61.8</td><td>54.0</td><td>+7.8</td><td>right</td><td>3</td></tr><tr><td>Yilan</td><td>52.6</td><td>54.8</td><td>−2.2</td><td>right</td><td>4</td></tr><tr><td>Pingtung</td><td>59.0</td><td>61.5</td><td>−2.5</td><td>right</td><td>0</td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 1 · Forecast and actual DPP share of the two-party vote (%) in 15 Taiwanese races. In Yunlin the two candidates finished 0.05pp apart</p>
+
+  <p>The model forecast DPP wins in 9 of the 15 races, and the DPP won 7. Across all 22 races, the KMT won 11, the DPP 10 and
+an independent 1. The comparison with the benchmarks covers the 14 races where both benchmarks had a value. Mean errors were
+3.98pp for the model, 6.64pp for the previous election and 5.55pp for the poll average, which puts the model's error 40%
+and 28% lower, respectively.</p>
+
+  <h2><span class="num">03</span>We overstated the DPP in 12 of 15 races, and about 3pp of error remained after removing that bias</h2>
+
+  <p>The forecast overstated the DPP in 12 of 15 races, and the signed mean error, or bias, was <strong>+2.68pp</strong>.
+Removing that bias uniformly from every race lowers the mean error from 3.95pp to <strong>3.03pp</strong>, a reduction of
+23%.</p>
+
+  <p>The ordering of counties was broadly consistent, with a rank correlation of <strong>0.85</strong> between forecast and
+result. A rank correlation is unchanged when every forecast shifts by the same amount, however, so it does not reflect the
+size of the shared bias, and a mean error of 3.03pp remains after that bias is removed. Our reading is that the model
+captured part of the variation between counties, with an error common to all counties in one direction on top of it.</p>
+
+  <p>In Brazil, Israel and the United States, covered in piece 19, the polls and our forecasts also erred in the same
+direction, and Taiwan followed that pattern. Local races have different candidates in each county, which may add to the
+residual error, but we did not test that with this data.</p>
+
+  <h2><span class="num">04</span>The two largest misses were in counties with no polls</h2>
+
+  <p>We grouped the 15 races into those with three or more polls and those with fewer.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th></th><th>Races</th><th>Model mean error</th><th>Model bias</th><th>Poll average error</th><th>Poll average bias</th></tr></thead>
+  <tbody><tr><td>3+ polls</td><td>10</td><td>3.56</td><td>+2.14</td><td>4.59</td><td>+2.40</td></tr><tr><td>0 or 1 poll</td><td>5</td><td>4.75</td><td>+3.77</td><td></td><td></td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 2 · Error in polled and unpolled races (pp). Bias is the signed average; positive means the DPP was overestimated</p>
+
+  <p>In the 10 races with three or more polls, the model's mean error (3.56pp) was lower than the poll average's (4.59pp).
+Poll results varied widely by county, and the model adjusted them toward each county's structural lean. In Changhua, four
+polls averaged 68.4% against an actual 53.1%. Bias was similar for the poll average (+2.40pp) and the model (+2.14pp), so
+the adjustment did not reduce the bias common to all polls.</p>
+
+  <p>In the five races with zero or one poll, bias was +3.77pp, higher than in the polled races, and both of the two largest
+errors, Penghu (+8.0pp) and Nantou (+7.9pp), fell in this group. Forecasts in these counties depend on structural lean and
+the national adjustment, and the national adjustment is estimated from polls in the 12 polled counties. The pro-DPP bias in
+the polls passed through that adjustment into the counties without polls. Section 05 looks at how this developed over
+time.</p>
+
+  <p>Tainan (+7.8pp), the third-largest error, had three polls. Their average, 63.1%, was more than 9pp above the result. The
+model gave those polls a low weight, and the forecast still came out at 61.8%.</p>
+
+  <h2><span class="num">05</span>Forecasts for four unpolled counties rose 4.6pp in two months with no new data</h2>
+
+  <p>After the election we left the code that produced the final forecast unchanged and reran it with the input data as it
+stood at weekly points starting 61 days before the vote. Because the rerun was done after the result was known, we use it
+only to analyze the sources of error, not to assess performance.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Point in time</th><th>National adjustment</th><th>Model mean error</th><th>Model bias</th><th>Poll average error</th><th>Poll average bias</th></tr></thead>
+  <tbody><tr><td>61 days out (Sep 28)</td><td>−5.23</td><td>3.79</td><td>−1.78</td><td>6.06</td><td>−2.87</td></tr><tr><td>46 days out (Oct 13)</td><td>−4.02</td><td>2.96</td><td>−0.44</td><td>6.72</td><td>−1.25</td></tr><tr><td>25 days out (Nov 3)</td><td>−2.68</td><td>3.27</td><td>+1.06</td><td>6.77</td><td>−0.10</td></tr><tr><td>3 days out (Nov 25)</td><td>−0.67</td><td>3.95</td><td>+2.68</td><td>5.55</td><td>+1.67</td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 3 · The same model rerun on the data available at each point (pp). The last row matches the actual forecast. Poll average figures cover the same 14 races as the benchmark comparison</p>
+
+  <p>The direction of poll bias reversed over this period. Sixty-one days out, the poll average understated the DPP by
+2.87pp; three days out, it overstated the DPP by 1.67pp. The poll average's error fell from 6.06pp to 5.55pp over the same
+period, so the later polls were not less accurate overall. The national adjustment followed the change in direction,
+rising from −5.23pp to −0.67pp, an increase of <strong>4.56pp</strong>.</p>
+
+  <p>Forecasts for Miaoli, Nantou, Penghu and Pingtung, the four counties that never had a poll, each rose by
+<strong>4.5 to 4.6pp</strong> over the same period. Because no new data on those counties arrived, the increase reflects the
+change in the national adjustment. The DPP overstatement grew in Miaoli, Nantou and Penghu (Nantou from +3.3 to +7.9pp,
+Penghu from +3.5 to +8.0pp), while Pingtung, which had started with the DPP understated, moved closer to the result (from
+−7.0 to −2.5pp).</p>
+
+  <p>In counties with polls, a change in the national adjustment is passed through in proportion to the weight not placed on
+the county's own polls. In counties without polls it is passed through in full, which accounts for the +3.77pp bias in
+those counties noted in section 04. The lowest error in Table 3 occurred 46 days out (2.96pp, 13 winners), but because that
+point was identified after the result was known, we do not treat it as the optimal time to forecast.</p>
+
+  <h2><span class="num">06</span>Three of the four wrong calls were close to even odds</h2>
+
+  <p>We also computed a DPP win probability for each race. Three of the four wrong calls, Penghu (0.56), Taipei (0.57) and
+New Taipei (0.51), were races with probabilities close to 50%. The one high-confidence miss was Taichung, where the model
+gave the KMT a 77% chance (DPP 0.23). The probabilities implied about 3.8 wrong calls out of 15, and there were 4. The 80%
+prediction intervals contained the result in 12 of 15 races. The probability model includes a separate error term for all
+races missing in the same direction, reflecting the industry-wide polling error identified in piece 19.</p>
+
+  <h2><span class="num">07</span>Recalculating after the result gives better numbers, but the score stays at 3.95pp</h2>
+
+  <p>The first concerns a bias we were aware of and did not correct for. Analyzed the same way, polls in the 30 days before
+the 2018 and 2022 local elections overstated the DPP by an average of <strong>2.98pp</strong> and <strong>2.18pp</strong>.
+The rule set out in piece 19 is to correct for poll bias only when it has run in the same direction across several
+elections. When the window is narrowed to 20 days, however, the 2022 bias becomes −0.35pp. We judged two elections
+insufficient evidence and made no correction, setting the shared error in the probability model wide and centered on
+zero instead.</p>
+
+  <p>Subtracting the two-election average of 2.58pp from every race after the fact gives a mean error of 3.04pp and 13 of 15
+winners, with Taipei, New Taipei and Penghu becoming correct calls and Yunlin a wrong one. Because this calculation was made
+after the result, our score remains 3.95pp. Taiwanese polls have now overstated the DPP in three consecutive local
+elections: 2018, 2022 and 2026.</p>
+
+  <p>The second concerns our poll screening rule. On October 26, a month before the election, we found that our collection
+included primary-style polls asking about candidate pairings other than the final ones, and we changed the rule to use only
+polls that include both final candidates and only the latest poll from each pollster. Rerunning the data under the earlier
+rule gives a mean error of 3.59pp and 13 of 15 winners, better than the revised rule (3.95pp, 11 winners).</p>
+
+  <p>We are keeping the decision to exclude primary-style polls, since they ask a different question from the final contest.
+Keeping only each pollster's latest poll, however, increased the weight of late releases, so the late change in direction
+described in section 05 carried more weight in the forecast. In Taipei, where 11 polls entered the forecast, the error was
++1.2pp under the earlier rule and +4.7pp under the revised one. Our score is recorded under the rule actually used
+(3.95pp), and the earlier rule's result is kept as a sensitivity analysis.</p>
+
+  <h2><span class="num">08</span>Four changes for Korea's 2028 election</h2>
+
+  <p>Taiwan was the fourth trial run ahead of Korea's National Assembly election on April 12, 2028. That election has 254
+single-member districts, and not every district will be polled. Based on the Taiwan results, we are making the four
+changes below.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Finding in Taiwan</th><th>Evidence</th><th>Change for 2028</th></tr></thead>
+  <tbody><tr><td>Bias was larger where there were no polls</td><td>+3.77pp with 0 or 1 poll, +2.14pp with 3 or more</td><td>Report error and bias separately for polled and unpolled districts in backtests</td></tr><tr><td>Unpolled counties take the full change in the national adjustment</td><td>Four counties rose 4.5 to 4.6pp</td><td>If backtests show larger bias in unpolled districts, set the share of the adjustment they receive from the backtest</td></tr><tr><td>Late shifts in poll direction carried into the forecast</td><td>National adjustment rose 4.56pp</td><td>Record and publish the week-by-week rerun alongside the forecast</td></tr><tr><td>Evidence for a bias correction depended on the window</td><td>2022: +2.18pp over 30 days, −0.35pp over 20 days</td><td>Before the vote, check several windows, consistent measurement and stable size, and record the basis for the decision</td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 4 · Changes applied to the 2028 National Assembly forecast based on the Taiwan results</p>
+
+  <h2><span class="num">09</span>The final forecast table does not show this movement</h2>
+
+  <p>The largest errors in these 15 races were in counties without polls, and their forecasts moved 4.6pp over two months
+with a national adjustment estimated from other counties' polls. The final forecast table shows only one number for each of them. A
+demand forecast for a new store with no sales history that moves with a company-wide adjustment has the same structure. If
+some of your units have no data of their own, plot their forecasts against the shared adjustment over time. If the two lines
+move together, the forecast contains no information about those units, and the next step is to collect actual data for them
+rather than refine the model. In our analytics work, we separate out where adjustments like this are estimated and how much of each reaches which line item,
+and we show that in the report.</p>
+
+  <p>This piece does not assess which party or candidate benefits, and wins and losses are reported from the count only. The
+forecast was produced by a statistical model, and we do not claim that the election was called by AI. Vote counts come from the
+English Wikipedia results table, which cites Taiwan's Central Election Commission. We checked two races, Yunlin and Taipei,
+directly against the commission's site, and we will correct this piece if checking the remaining races changes any
+figure.</p>
+
+  <p class="note">(Note: the forecast was made on November 25, 2026. The unit is the DPP candidate's share of the combined
+DPP and KMT vote in each mayoral or county magistrate race, in percent. We forecast the 16 races with both a DPP and a KMT
+candidate and scored 15, dropping Hsinchu County, where the top two were the DPP and an independent. The forecasts in the
+table come from a model that blends the structural lean with a demographic regression. The probabilities and 80% prediction intervals were
+computed from the version using structural lean alone (the two versions' mean errors, 4.11 and 3.95, are close enough that
+we do not claim one is better). Probabilities come from 40,000 draws of a shared error across all races (standard
+deviation 2.6pp) plus race-level error, using a t distribution with 4 degrees of freedom. Polls were limited to those
+including both final candidates, keeping only the latest from each pollster (84 polls). The poll-average comparison is a
+plain average of a county's polls, falling back to the last election where there were none. The last-election comparison
+uses the 2022 mayoral race where the top two were the DPP and KMT. Past poll bias was calculated from the per-county poll
+tables and results on Chinese-language Wikipedia. With the 2.58pp correction, Yilan lands at 50.02%, right on the line. The
+week-by-week rerun treats the time each weekly data snapshot was saved as the information date, because the poll files
+have no release-date field; the September 17 snapshot was excluded because part of the input was missing. The old
+screening rule is the poll handling in use before October 26, 2026. Results: English Wikipedia, 2026 Taiwanese local
+elections (source: Central Election Commission), scored December 1, 2026. The ten-day ban on publishing polls is Article 53
+of Taiwan's Civil Servants Election and Recall Act.)</p>
+
+  <!-- RELATED:START -->
+  <nav class="related" aria-label="Related reading">
+    <div class="lb">Related reading</div>
+    <a class="ritem" href="/blog/en/20-open-registry-usable.html"><span class="rno">20</span><span class="rtit">The registry was open. The efficacy field was 65% empty</span></a>
+    <a class="ritem" href="/blog/en/19-three-elections-sealed.html"><span class="rno">19</span><span class="rtit">Three elections, sealed before the vote. We did not beat the polling average</span></a>
+    <a class="ritem" href="/blog/en/14-synthetic-audience.html"><span class="rno">14</span><span class="rtit">I made the same AI play a Korean voter and an American voter</span></a>
+  </nav>
+  <!-- RELATED:END -->
+
+  <div class="next">
+    <div class="lb">Next · weekly</div>
+    <p>Same method, different industry. The bottleneck differs every time — finding that difference is what this series does.</p>
+  </div>
+
+  <div class="subscribe">
+    <div class="lb">DeepCaffein · One a week</div>
+    <p>One industry, one bottleneck, public data only — straight to your inbox. Nothing else, ever.</p>
+    <form action="https://docs.google.com/forms/d/e/1FAIpQLSdK7tBmhNmSeO3R9ocAe332nYVgY_u9UtwagNR4wsaq055ACA/formResponse" method="POST" target="subscribe_sink"
+          onsubmit="setTimeout(()=>{this.style.display='none';this.parentElement.querySelector('.ok').style.display='block'},150)">
+      <input type="email" name="entry.332090966" placeholder="Email address" required>
+      <input type="text" name="entry.1612706788" placeholder="Company or industry (optional)">
+      <button type="submit">SUBSCRIBE</button>
+    </form>
+    <iframe name="subscribe_sink" style="display:none"></iframe>
+    <div class="ok">You're in. See you at the next piece.</div>
+  </div>
+
+  <div class="cta">
+    <p>This is as far as public data can see. Repurchase, incrementality, attribution — <strong>the numbers that change decisions live inside your own data, and making them countable is what Lambency does.</strong></p>
+    <a href="mailto:caffrey.w.lee@gmail.com">caffrey.w.lee@gmail.com</a>
+  </div>
+
+</div>
+</article>
+
+<footer>
+  <svg viewBox="0 0 132 132" aria-hidden="true">
+    <g transform="translate(66,66)">
+      <path d="M 25.7 -30.6 A 40 40 0 0 1 20 34.6" fill="none" stroke="#f5d489" stroke-width="3.6" stroke-linecap="round" opacity=".7"/>
+      <g transform="rotate(35)">
+        <path d="M 0 -42 L 7.2 4.4 L -7.2 4.4 Z" fill="#f2cf8a" opacity=".7"/>
+        <path d="M 0 24 L 5.2 4.4 L -5.2 4.4 Z" fill="#c98a2e" opacity=".5"/>
+      </g>
+      <circle r="4.4" fill="#fdf3d7" opacity=".8"/>
+    </g>
+  </svg>
+  <p>© MMXXVI Lambency · DeepCaffein</p>
+</footer>
+
+<!-- Cloudflare Web Analytics — 쿠키 미사용, 동의 배너 불필요 -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "41e57f5bc21948e5b31967d7e66641e7"}'></script>
+</body>
+</html>
