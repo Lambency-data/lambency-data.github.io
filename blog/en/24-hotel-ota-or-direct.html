@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel marketing budgets: OTA or direct depends on how many OTA guests come back direct | Lambency</title>
+<meta name="description" content="Across 172 Korean lodging companies, advertising is 0.25% of revenue and fees are 6.2%, so a hotel's real marketing cost is the OTA fee. Whether that fee is the cost of acquiring a guest or a sales cost paid on every stay depends on how many OTA guests later book direct. We work out how that share decides where the next budget should go.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lambency">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html">
+<meta property="og:title" content="Hotel marketing budgets: OTA or direct depends on how many OTA guests come back direct">
+<meta property="og:description" content="Across 172 Korean lodging companies, advertising is 0.25% of revenue and fees are 6.2%, so a hotel's real marketing cost is the OTA fee.">
+<meta property="og:image" content="https://lambency-data.github.io/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hotel marketing budgets: OTA or direct depends on how many OTA guests come back direct">
+<meta name="twitter:description" content="Across 172 Korean lodging companies, advertising is 0.25% of revenue and fees are 6.2%, so a hotel's real marketing cost is the OTA fee.">
+<meta name="twitter:image" content="https://lambency-data.github.io/assets/og-en.png">
+<link rel="canonical" href="https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html">
+<link rel="alternate" hreflang="ko" href="https://lambency-data.github.io/blog/24-hotel-ota-or-direct.html">
+<link rel="alternate" hreflang="en" href="https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html">
+<link rel="alternate" hreflang="x-default" href="https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<meta name="keywords" content="data consulting, data analytics, growth analytics, CRM analytics, experiment design, A/B testing, causal inference, incrementality, marketing measurement, RFM analysis, LTV modeling, retention analysis, customer segmentation, data infrastructure, customer data platform, LLM agents, applied AI, CDP implementation, data cleansing, data cleaning, data preprocessing, data integration, data quality, data warehouse, ETL pipeline">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html#post",
+   "headline": "Hotel marketing budgets: OTA or direct depends on how many OTA guests come back direct",
+   "url": "https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html",
+   "datePublished": "2026-12-21",
+   "dateModified": "2026-12-21",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://lambency-data.github.io/#caff"
+   },
+   "publisher": {
+    "@id": "https://lambency-data.github.io/#organization"
+   },
+   "image": "https://lambency-data.github.io/assets/og-en.png",
+   "isPartOf": {
+    "@id": "https://lambency-data.github.io/blog/#blog"
+   },
+   "keywords": "data consulting, growth analytics, experiment design, incrementality, lodging, hotels, OTA, direct booking, repeat guests, booking commissions, audit reports, public data",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lambency-data.github.io/blog/en/24-hotel-ota-or-direct.html"
+   }
+  },
+  {
+   "@type": "ProfessionalService",
+   "@id": "https://lambency-data.github.io/#organization",
+   "name": "Lambency",
+   "url": "https://lambency-data.github.io/",
+   "logo": "https://lambency-data.github.io/assets/logo.svg",
+   "image": "https://lambency-data.github.io/assets/og-en.png",
+   "description": "Across 172 Korean lodging companies, advertising is 0.25% of revenue and fees are 6.2%, so a hotel's real marketing cost is the OTA fee. Whether that fee is the cost of acquiring a",
+   "email": "caffrey.w.lee@gmail.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Seoul",
+    "addressCountry": "KR"
+   },
+   "areaServed": [
+    {
+     "@type": "Country",
+     "name": "South Korea"
+    },
+    {
+     "@type": "Country",
+     "name": "United States"
+    }
+   ],
+   "knowsAbout": [
+    "데이터 컨설팅",
+    "데이터 분석",
+    "그로스 애널리틱스",
+    "CRM 분석",
+    "고객 데이터 분석",
+    "실험 설계",
+    "A/B 테스트",
+    "인과추론",
+    "증분 측정",
+    "마케팅 성과 측정",
+    "RFM 분석",
+    "LTV 예측",
+    "리텐션 분석",
+    "고객 세그먼테이션",
+    "데이터 인프라",
+    "CDP",
+    "데이터 파이프라인",
+    "LLM 에이전트",
+    "응용 AI",
+    "AI 컨설팅",
+    "data consulting",
+    "data analytics",
+    "growth analytics",
+    "CRM analytics",
+    "experiment design",
+    "A/B testing",
+    "causal inference",
+    "incrementality",
+    "marketing measurement",
+    "RFM analysis",
+    "LTV modeling",
+    "retention analysis",
+    "customer segmentation",
+    "data infrastructure",
+    "customer data platform",
+    "LLM agents",
+    "applied AI",
+    "CDP 구축",
+    "고객 데이터 플랫폼",
+    "데이터 클렌징",
+    "데이터 정제",
+    "데이터 전처리",
+    "데이터 통합",
+    "데이터 품질",
+    "고객 데이터 통합",
+    "데이터 웨어하우스",
+    "ETL 파이프라인",
+    "CDP implementation",
+    "data cleansing",
+    "data cleaning",
+    "data preprocessing",
+    "data integration",
+    "data quality",
+    "data warehouse",
+    "ETL pipeline"
+   ],
+   "sameAs": [
+    "https://linkedin.com/in/caffrey-lee/",
+    "https://github.com/decaff46"
+   ],
+   "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Services",
+    "itemListElement": [
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "그로스 · CRM 애널리틱스",
+       "alternateName": "Growth & CRM Analytics"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "실험 설계 · 인과추론",
+       "alternateName": "Experiment Design & Causal Inference"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "응용 AI · LLM 에이전트",
+       "alternateName": "Applied AI & LLM Agents"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "데이터 인프라 · CDP",
+       "alternateName": "Data Infrastructure & CDP"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://lambency-data.github.io/#caff",
+   "name": "Caff",
+   "affiliation": {
+    "@id": "https://lambency-data.github.io/#organization"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="../../index.html" aria-label="Lambency home">
+    <svg viewBox="0 0 132 132" aria-hidden="true">
+      <g transform="translate(66,66)">
+        <path d="M 25.7 -30.6 A 40 40 0 0 1 20 34.6" fill="none" stroke="#f5d489" stroke-width="3.6" stroke-linecap="round" opacity=".95"/>
+        <path d="M 10.1 57.1 A 58 58 0 0 1 -56 -15" fill="none" stroke="#f2cf8a" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+        <g transform="rotate(35)">
+          <path d="M 0 -42 L 7.2 4.4 L -7.2 4.4 Z" fill="#f2cf8a"/>
+          <path d="M 0 24 L 5.2 4.4 L -5.2 4.4 Z" fill="#c98a2e" opacity=".6"/>
+        </g>
+        <circle r="4.4" fill="#fdf3d7"/>
+      </g>
+    </svg>
+    <span>LAMBENCY</span>
+  </a>
+  <nav>
+    <a href="../../index.html#practice">Practice</a>
+    <a href="../../engagements.html">Engagements</a>
+    <a href="../../index.html#work">Work</a>
+    <a href="index.html">Insights (DeepCaffein)</a>
+    <a href="../bytemescan.html">bytemescan</a>
+    <a href="../../byteme/blog/">byteme</a>
+    <a href="../../index.html#contact">Contact</a>
+    <a class="langlink" href="../24-hotel-ota-or-direct.html">KO</a>
+  </nav>
+</header>
+
+<article>
+<div class="wrap">
+  <div class="kicker">DeepCaffein · Public Data Series · 24 · Lodging</div>
+  <h1>Hotel marketing budgets: OTA or direct<br>depends on how many OTA guests come back direct
+    <span class="h1sub">From 5 homes to 17 in Kyoto · audit reports of 172 Korean lodging companies · where to spend, by the share of OTA guests who return direct</span>
+  </h1>
+  <div class="meta">
+    Caff · December 2026<br>
+    Data used — the most recent audit reports of the 402 companies under Korean industry code 55 (lodging) in DART, the Korean electronic disclosure system; the 172 with revenue of at least KRW 3 billion whose itemized selling and administrative expenses add up to their own total, mostly FY2025. Comparison group: the 409 consumer-goods companies from earlier parts. OTA commission rates and booking share are assumptions from industry reports; the Airbnb fee is from Airbnb's help center. <strong>Zero internal data.</strong>
+  </div>
+
+  <div class="lede">
+    <p>I once worked with a family office that was building and running short-stay homes in Kyoto. The first question they
+brought was where to build and what kind of house. There was no market data to work from, so we built it by collecting
+competing listings' nightly rates and booking calendars. With that data we decided between single-story and two-story
+layouts, whether to add a balcony or a bathtub, and how many rooms to put in, and we changed the nightly rate date by date
+with demand. Over the engagement the portfolio grew from <strong>5 homes to 17</strong>.</p>
+  </div>
+
+  <p>As the portfolio grew, so did the fee problem. Almost every booking came through Airbnb, and since December 2020 hosts in
+Japan who connect to Airbnb through property management software have paid <strong>15%</strong> of the booking. With 17 homes, that cost grows with every booking. So the
+direction became a website of our own, where guests could book directly and where we could manage them ourselves. The
+question left was how much of the marketing budget to put into Airbnb visibility and how much into the website.</p>
+
+  <p>Few bookings came in through the website. When we gave guests who had first come through Airbnb a coupon for their next
+stay, some did come back, but only about <strong>1 in 100</strong>.</p>
+
+  <p>One number decides that: <strong>the share of guests who first came through an online travel agency (OTA) such as
+Airbnb and later booked direct</strong>. Depending on that share, the fee paid on the first booking is either the cost of
+acquiring a guest or a sales cost paid again on every stay. Korean hotels face the same structure. Below we use audit
+reports to locate where Korean hotels' marketing money actually goes, then work out where the budget should go depending
+on that share.</p>
+
+  <h2><span class="num">01</span>For hotels, fees dwarf advertising as a marketing cost</h2>
+
+  <p>Across the audit reports of <strong>172</strong> Korean lodging companies, advertising expense is
+<strong>0.25%</strong> of revenue (median). Fees in the same table are <strong>6.2%</strong> of revenue,
+<strong>30.7 times</strong> advertising. Consumer-goods companies such as cosmetics and food makers spend 2.58% of
+revenue on advertising, and their fees run 1.7 times advertising, so hotels' cost structure looks nothing like theirs.
+Most of what a hotel spends to bring guests in goes out as fees, not advertising.</p>
+
+  <div class="fig">
+<svg viewBox="0 0 720 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Advertising and fees as a share of revenue, median, lodging and consumer goods">
+<style>text{font-family:'IBM Plex Mono',monospace}.t{fill:#6e6552}.d{fill:#a89e8a}.a{fill:#e8b458}</style>
+<line x1="200.0" y1="50" x2="200.0" y2="420" stroke="#6e6552" stroke-width="0.6" opacity="0.5"/>
+<text class="t" x="200.0" y="44" font-size="10" text-anchor="middle">0%</text>
+<line x1="363.3" y1="50" x2="363.3" y2="420" stroke="#6e6552" stroke-width="0.6" opacity="0.5"/>
+<text class="t" x="363.3" y="44" font-size="10" text-anchor="middle">3%</text>
+<line x1="526.7" y1="50" x2="526.7" y2="420" stroke="#6e6552" stroke-width="0.6" opacity="0.5"/>
+<text class="t" x="526.7" y="44" font-size="10" text-anchor="middle">6%</text>
+<line x1="690.0" y1="50" x2="690.0" y2="420" stroke="#6e6552" stroke-width="0.6" opacity="0.5"/>
+<text class="t" x="690.0" y="44" font-size="10" text-anchor="middle">9%</text>
+<text class="d" x="190" y="76.1" font-size="11" text-anchor="end" font-weight="bold">Lodging, all</text>
+<text class="t" x="190" y="93.1" font-size="9" text-anchor="end" opacity="0.8">n=172</text>
+<rect x="200" y="61.1" width="13.4" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="219.4" y="70.5" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">0.25%</text>
+<rect x="200" y="74.2" width="338.6" height="10.9" fill="#e8b458" opacity="0.95"/>
+<text x="544.6" y="83.6" font-size="10" fill="#e8b458" stroke="#0d0b08" stroke-width="4" paint-order="stroke">6.2%</text>
+<text class="d" x="190" y="112.5" font-size="11" text-anchor="end" font-weight="normal">Lodging, KRW 3–10bn</text>
+<text class="t" x="190" y="129.5" font-size="9" text-anchor="end" opacity="0.8">n=67</text>
+<rect x="200" y="97.5" width="4.3" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="210.3" y="106.9" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">0.08%</text>
+<rect x="200" y="110.6" width="387.7" height="10.9" fill="#e8b458" opacity="0.95"/>
+<text x="593.7" y="120.0" font-size="10" fill="#e8b458" stroke="#0d0b08" stroke-width="4" paint-order="stroke">7.1%</text>
+<text class="d" x="190" y="148.9" font-size="11" text-anchor="end" font-weight="normal">Lodging, KRW 10–30bn</text>
+<text class="t" x="190" y="165.9" font-size="9" text-anchor="end" opacity="0.8">n=53</text>
+<rect x="200" y="133.9" width="11.8" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="217.8" y="143.3" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">0.22%</text>
+<rect x="200" y="147.0" width="313.5" height="10.9" fill="#e8b458" opacity="0.95"/>
+<text x="519.5" y="156.4" font-size="10" fill="#e8b458" stroke="#0d0b08" stroke-width="4" paint-order="stroke">5.8%</text>
+<text class="d" x="190" y="185.3" font-size="11" text-anchor="end" font-weight="normal">Lodging, KRW 30bn+</text>
+<text class="t" x="190" y="202.3" font-size="9" text-anchor="end" opacity="0.8">n=52</text>
+<rect x="200" y="170.3" width="21.2" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="227.2" y="179.7" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">0.39%</text>
+<rect x="200" y="183.4" width="346.9" height="10.9" fill="#e8b458" opacity="0.95"/>
+<text x="552.9" y="192.8" font-size="10" fill="#e8b458" stroke="#0d0b08" stroke-width="4" paint-order="stroke">6.4%</text>
+<line x1="20" y1="199.6" x2="690" y2="199.6" stroke="#6e6552" stroke-width="0.8" stroke-dasharray="2 3"/>
+<text class="d" x="190" y="221.7" font-size="11" text-anchor="end" font-weight="bold">Consumer goods, all</text>
+<text class="t" x="190" y="238.7" font-size="9" text-anchor="end" opacity="0.8">n=409</text>
+<rect x="200" y="206.7" width="140.5" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="346.5" y="216.1" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">2.6%</text>
+<rect x="200" y="219.8" width="264.2" height="10.9" fill="#f5d489" opacity="0.55"/>
+<text x="470.2" y="229.2" font-size="10" fill="#f5d489" stroke="#0d0b08" stroke-width="4" paint-order="stroke">4.9%</text>
+<text class="d" x="190" y="258.1" font-size="11" text-anchor="end" font-weight="normal">Health supplements</text>
+<text class="t" x="190" y="275.1" font-size="9" text-anchor="end" opacity="0.8">n=72</text>
+<rect x="200" y="243.1" width="34.1" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="240.1" y="252.5" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">0.63%</text>
+<rect x="200" y="256.2" width="126.1" height="10.9" fill="#f5d489" opacity="0.55"/>
+<text x="332.1" y="265.6" font-size="10" fill="#f5d489" stroke="#0d0b08" stroke-width="4" paint-order="stroke">2.3%</text>
+<text class="d" x="190" y="294.5" font-size="11" text-anchor="end" font-weight="normal">Cosmetics</text>
+<text class="t" x="190" y="311.5" font-size="9" text-anchor="end" opacity="0.8">n=116</text>
+<rect x="200" y="279.5" width="156.1" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="362.1" y="288.9" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">2.9%</text>
+<rect x="200" y="292.6" width="386.0" height="10.9" fill="#f5d489" opacity="0.55"/>
+<text x="592.0" y="302.0" font-size="10" fill="#f5d489" stroke="#0d0b08" stroke-width="4" paint-order="stroke">7.1%</text>
+<text class="d" x="190" y="330.9" font-size="11" text-anchor="end" font-weight="normal">Food</text>
+<text class="t" x="190" y="347.9" font-size="9" text-anchor="end" opacity="0.8">n=89</text>
+<rect x="200" y="315.9" width="132.4" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="338.4" y="325.3" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">2.4%</text>
+<rect x="200" y="329.0" width="260.7" height="10.9" fill="#f5d489" opacity="0.55"/>
+<text x="466.7" y="338.4" font-size="10" fill="#f5d489" stroke="#0d0b08" stroke-width="4" paint-order="stroke">4.8%</text>
+<text class="d" x="190" y="367.3" font-size="11" text-anchor="end" font-weight="normal">E-commerce</text>
+<text class="t" x="190" y="384.3" font-size="9" text-anchor="end" opacity="0.8">n=61</text>
+<rect x="200" y="352.3" width="255.6" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="461.6" y="361.7" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">4.7%</text>
+<rect x="200" y="365.4" width="436.9" height="10.9" fill="#f5d489" opacity="0.55"/>
+<text x="642.9" y="374.8" font-size="10" fill="#f5d489" stroke="#0d0b08" stroke-width="4" paint-order="stroke">8.0%</text>
+<text class="d" x="190" y="403.7" font-size="11" text-anchor="end" font-weight="normal">Beverages</text>
+<text class="t" x="190" y="420.7" font-size="9" text-anchor="end" opacity="0.8">n=71</text>
+<rect x="200" y="388.7" width="136.1" height="10.9" fill="#a89e8a" opacity="0.7"/>
+<text x="342.1" y="398.1" font-size="10" fill="#a89e8a" stroke="#0d0b08" stroke-width="4" paint-order="stroke">2.5%</text>
+<rect x="200" y="401.8" width="76.8" height="10.9" fill="#f5d489" opacity="0.55"/>
+<text x="282.8" y="411.2" font-size="10" fill="#f5d489" stroke="#0d0b08" stroke-width="4" paint-order="stroke">1.4%</text>
+<rect x="200" y="434" width="10" height="10" fill="#a89e8a" opacity="0.7"/>
+<text class="t" x="214" y="443" font-size="10">Advertising ÷ revenue</text>
+<rect x="390" y="434" width="10" height="10" fill="#e8b458" opacity="0.95"/>
+<text class="t" x="404" y="443" font-size="10">Fees ÷ revenue</text>
+<text class="t" x="20" y="462" font-size="10">Medians · 172 lodging, 409 consumer-goods companies · fees run 30.7 times advertising in lodging, 1.7 in consumer goods</text>
+</svg>
+<p class="figcap">Figure 1 · Advertising and fees as a share of revenue (medians). Consumer goods spend similar amounts on both; lodging spends almost nothing on advertising.</p>
+</div>
+
+  <p>Hotels that itemize their fees show what is inside. One hotel with revenue of about KRW 19 billion books reservation
+commissions at <strong>7.48%</strong> of revenue and advertising at 0.19%, so that single commission line is 40.2 times
+advertising. In a Korea Culture and Tourism Institute survey of 257
+lodging businesses, the average OTA commission was 12.5% for domestic OTAs and 15.2% for foreign OTAs. Applying that
+range implies that 49–60% of this hotel's revenue came in through OTAs, close to the 62.5% of bookings that went through
+OTAs in the same survey (35.5% domestic, 27% foreign).</p>
+
+  <h2><span class="num">02</span>What an OTA guest really costs depends on whether that guest comes back direct</h2>
+
+  <p>The OTA fee is paid on every booking. With a nightly rate of KRW 200,000 and an 11% commission, one booking costs
+KRW 22,000. If the same guest books the hotel directly on the next visit, that second stay carries no fee. The fee paid on
+the first booking can then be treated as the cost of acquiring the guest, and the more often the guest returns direct, the
+lower the cost per stay.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Direct return visits (average per guest)</th><th>0</th><th>0.5</th><th>1</th><th>2</th></tr></thead>
+  <tbody><tr><td>OTA fee per stay</td><td>KRW 22,000</td><td>KRW 14,667</td><td>KRW 11,000</td><td>KRW 7,333</td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 1 · Assumes a KRW 200,000 nightly rate and an 11% OTA commission. A return visit booked through the OTA again pays the fee again</p>
+
+  <p>At a hotel where guests do not return, the OTA fee is a sales cost paid every time. At a hotel where they return often,
+the same fee becomes the cost of acquiring a new guest.</p>
+
+  <div class="pull">
+  <p>Where guests do not return, the OTA fee is a sales cost paid every time. Where they return often, it is the cost of acquiring a guest.</p>
+</div>
+
+  <h2><span class="num">03</span>A direct-booking discount for everyone rarely pays for itself</h2>
+
+  <p>Many hotels offer a direct-booking discount to cut OTA fees. That discount also goes to guests who would have booked
+direct anyway. Assume 62.5% of bookings come through OTAs, 37.5% are direct and the commission is 11%. The discount given
+to every direct booker then has to be paid for by the fees saved on guests who switch from the OTA. To break even, the
+following share of OTA guests would have to switch to direct booking.</p>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Direct-booking discount</th><th>2%</th><th>3%</th><th>5%</th><th>8%</th></tr></thead>
+  <tbody><tr><td>Share of OTA guests who must switch to break even</td><td>13.3%</td><td>22.5%</td><td>50.0%</td><td>Not possible (160%)</td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 2 · Assumes 62.5% OTA and 37.5% direct bookings and an 11% commission. The point where the discount cost (discount × existing direct bookings) is covered by the fee saved on switched bookings (commission − discount)</p>
+
+  <p>A 5% discount needs half of OTA guests to switch, and at 8% the hotel cannot break even even if every OTA guest
+switches. If the discount goes only to guests who first came through an OTA and are now returning, no discount goes to
+existing direct bookers, so every guest who switches leaves a profit as long as the discount is below the commission. That
+requires being able to recognize, in the reservation system, which guests first came through an OTA (section 05).</p>
+
+  <div class="pull">
+  <p>A direct-booking discount leaves a profit on every guest only when it goes to guests who first came through an OTA.</p>
+</div>
+
+  <h2><span class="num">04</span>Where to spend depends on how many guests return direct</h2>
+
+  <p>The rule compares two costs. The OTA side is <strong>commission × nightly rate ÷ (1 + direct return visits)</strong>,
+and the direct side is <strong>money spent on ads and discounts ÷ the direct bookings it added</strong>. The next budget
+goes to the cheaper side. If a direct-channel ad costs KRW 15,000 for each booking it adds, a hotel whose guests never
+return (OTA at KRW 22,000) does better on the direct channel, while a hotel whose guests return direct at least once on
+average (KRW 11,000 or less) does better taking new guests through the OTA.</p>
+
+  <div class="fig">
+<svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OTA fee per stay by direct return visits, against direct-channel cost per booking">
+<style>text{font-family:'IBM Plex Mono',monospace}.t{fill:#6e6552}.d{fill:#a89e8a}.a{fill:#e8b458}</style>
+<line x1="92" y1="310.0" x2="600" y2="310.0" stroke="#6e6552" stroke-width="0.6" opacity="0.4"/>
+<text class="t" x="84" y="313.0" font-size="10" text-anchor="end">0k</text>
+<line x1="92" y1="242.5" x2="600" y2="242.5" stroke="#6e6552" stroke-width="0.6" opacity="0.4"/>
+<text class="t" x="84" y="245.5" font-size="10" text-anchor="end">8k</text>
+<line x1="92" y1="175.0" x2="600" y2="175.0" stroke="#6e6552" stroke-width="0.6" opacity="0.4"/>
+<text class="t" x="84" y="178.0" font-size="10" text-anchor="end">16k</text>
+<line x1="92" y1="107.5" x2="600" y2="107.5" stroke="#6e6552" stroke-width="0.6" opacity="0.4"/>
+<text class="t" x="84" y="110.5" font-size="10" text-anchor="end">24k</text>
+<line x1="92" y1="40.0" x2="600" y2="40.0" stroke="#6e6552" stroke-width="0.6" opacity="0.4"/>
+<text class="t" x="84" y="43.0" font-size="10" text-anchor="end">32k</text>
+<text class="t" x="92.0" y="326" font-size="10" text-anchor="middle">0</text>
+<text class="t" x="193.6" y="326" font-size="10" text-anchor="middle">0.5</text>
+<text class="t" x="295.2" y="326" font-size="10" text-anchor="middle">1</text>
+<text class="t" x="396.8" y="326" font-size="10" text-anchor="middle">1.5</text>
+<text class="t" x="498.4" y="326" font-size="10" text-anchor="middle">2</text>
+<text class="t" x="600.0" y="326" font-size="10" text-anchor="middle">2.5</text>
+<text class="t" x="346.0" y="344" font-size="10.5" text-anchor="middle">Direct return visits per guest who first came through an OTA (average)</text>
+<polyline points="92.0,124.4 102.2,133.2 112.3,141.2 122.5,148.6 132.6,155.3 142.8,161.5 153.0,167.2 163.1,172.5 173.3,177.4 183.4,182.0 193.6,186.2 203.8,190.2 213.9,194.0 224.1,197.5 234.2,200.8 244.4,203.9 254.6,206.9 264.7,209.7 274.9,212.3 285.0,214.8 295.2,217.2 305.4,219.5 315.5,221.6 325.7,223.7 335.8,225.6 346.0,227.5 356.2,229.3 366.3,231.0 376.5,232.7 386.6,234.2 396.8,235.8 407.0,237.2 417.1,238.6 427.3,240.0 437.4,241.2 447.6,242.5 457.8,243.7 467.9,244.9 478.1,246.0 488.2,247.1 498.4,248.1 508.6,249.1 518.7,250.1 528.9,251.1 539.0,252.0 549.2,252.9 559.4,253.8 569.5,254.6 579.7,255.4 589.8,256.2 600.0,257.0" fill="none" stroke="#e8b458" stroke-width="2.6"/>
+<text class="a" x="100.0" y="116.4" font-size="10.5" stroke="#0d0b08" stroke-width="4" paint-order="stroke">OTA fee per stay (KRW 22,000 down to KRW 7,333)</text>
+<line x1="92" y1="242.5" x2="600" y2="242.5" stroke="#a89e8a" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="d" x="606" y="246.5" font-size="10">Direct KRW 8,000</text>
+<circle cx="447.6" cy="242.5" r="4.5" fill="#f5d489"/>
+<text x="447.6" y="233.5" font-size="10" fill="#f5d489" text-anchor="middle" stroke="#0d0b08" stroke-width="4" paint-order="stroke">1.75</text>
+<line x1="92" y1="183.4" x2="600" y2="183.4" stroke="#a89e8a" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="d" x="606" y="187.4" font-size="10">Direct KRW 15,000</text>
+<circle cx="186.8" cy="183.4" r="4.5" fill="#f5d489"/>
+<text x="186.8" y="174.4" font-size="10" fill="#f5d489" text-anchor="middle" stroke="#0d0b08" stroke-width="4" paint-order="stroke">0.47</text>
+<line x1="92" y1="56.9" x2="600" y2="56.9" stroke="#a89e8a" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="d" x="606" y="60.9" font-size="10">Direct KRW 30,000</text>
+<text class="t" x="20" y="372" font-size="10">KRW 200,000 a night, 11% commission · dots: costs equal; to the right, the OTA is cheaper</text>
+</svg>
+<p class="figcap">Figure 2 · OTA fee per stay by direct return visits, against the direct-channel cost per booking. The return rate at which the decision flips depends on that direct-channel cost.</p>
+</div>
+
+  <div class="tw">
+<table>
+  <thead><tr><th>Direct return visits</th><th>Typical hotel</th><th>What you do</th></tr></thead>
+  <tbody><tr><td>Almost none</td><td>Tourist destinations, mostly one-time travelers</td><td>OTA visibility and rate terms. A direct-booking discount does little when guests will not return, so no discount for everyone</td></tr><tr><td>Some</td><td>Urban leisure, families who come back</td><td>Take new guests through the OTA, and give a return discount only to guests who first came through it. The ceiling on that discount is the commission the guest would have paid on another OTA booking</td></tr><tr><td>Many</td><td>Business hotels, places with regulars</td><td>Use the OTA only to bring in new guests, and move budget to direct channels such as membership and return-guest benefits</td></tr></tbody>
+</table>
+</div>
+
+  <p class="figcap">Table 3 · Budget decision by direct return rate. The thresholds differ by hotel and are set by comparing Table 1 with the cost per booking on the direct channel</p>
+
+  <p>The Kyoto homes sit in the first row of Table 3. With only about 1 in 100 coupon holders coming back direct, the Airbnb
+fee was a sales cost paid again on almost every stay. With so few bookings coming through the website, the cost per direct
+booking was high as well. A property like this gets more bookings from money spent on nightly rates and the layout of its
+homes inside Airbnb than from money spent growing its own website.</p>
+
+  <h2><span class="num">05</span>Getting that share means joining the same guest across channels</h2>
+
+  <p>Using Table 3 requires knowing how many guests who first came through an OTA later returned by booking direct. In Kyoto the share was only measurable because of the coupon: a booking that used it
+plainly belonged to a guest who had first come through Airbnb. Finding a guest who came back without the coupon would
+have meant matching Airbnb booking records against website booking records, and we never did that, so 1 in 100 counts only coupon users and the real share may have been higher. Most
+hotels cannot calculate this number at all. Some OTAs pass along a relay address
+instead of the guest's real email, names arrive in both English and Korean, and phone numbers are formatted differently by
+channel. The reservation system ends up holding one guest as two people, an OTA booker and a direct booker. Fees sit in
+accounting vouchers and bookings in the reservation system, so the profit one guest leaves is not visible in one place
+either.</p>
+
+  <p>Joining these records into one person by name, phone number and stay history shows, for each first-booking channel, how
+many guests came back direct. With that number a hotel can place itself in Table 3 and decide who gets a discount and how
+large it can be.</p>
+
+  <p>The cost per booking on the direct channel has the same problem. Conversions in an ad dashboard include bookings that
+would have happened without the ad, such as regulars and guests who saw the hotel on an OTA and searched for it by name, so
+the cost looks lower than it is. Only a comparison with a period when the ads were off, or a check of each direct booker's
+earlier OTA stays, leaves the bookings the ads actually added. Both numbers the decision needs come from joining guest
+records into one.</p>
+
+  <p>Joining scattered booking records at the guest level so that both numbers can be calculated is the work we do.</p>
+
+  <p class="note">(Note: the filing figures are medians for the 172 of the 402 companies under industry code 55 (lodging) in
+DART, the Korean electronic disclosure system, that had revenue of at least KRW 3 billion and an itemized selling and
+administrative expense table adding up to its own total; mostly fiscal 2025. Fees are the sum of rows with fee or
+commission in their name, plus royalties. The consumer-goods comparison is the 409 cosmetics, food, health-supplement,
+beverage and e-commerce companies from earlier parts. The 15% Airbnb fee is from Airbnb's help center page on pricing for
+API-connected hosts in Japan (hosts pay the whole fee on reservations accepted after 7 December 2020); most hosts now pay
+15.5%, per the same help center's service-fee page. The Kyoto return rate is a rough count of coupon bookings at the time. Korean OTA commission rates and booking shares
+come from the Korea Culture and Tourism Institute's December 2019 report on transactions between foreign OTAs and Korean
+lodging businesses (a survey of 257 hotels, pensions and tourist hotels), as reported by Travel Times on 2 January 2020:
+average commission of 12.5% for domestic OTAs and 15.2% for foreign OTAs in 2019, and 35.5% of bookings through domestic
+OTAs and 27% through foreign OTAs. The 11% commission in Tables 1 to 3 is an illustrative value between the 10% brokerage
+fee at domestic lodging apps (industry reports) and the 12.5% domestic OTA average. Hotel revenue includes food, beverage
+and other non-room income, so the example hotel's 49–60%
+OTA share may be higher on a room-revenue basis. Nightly rates and direct-channel costs in Tables 1 to 3 are illustrative
+values. Zero internal data.)</p>
+
+  <!-- RELATED:START -->
+  <nav class="related" aria-label="Related reading">
+    <div class="lb">Related reading</div>
+    <a class="ritem" href="/blog/en/22-heavier-model-not-the-answer.html"><span class="rno">22</span><span class="rtit">A Newer, Heavier Model Does Not Give You the Answer</span></a>
+    <a class="ritem" href="/blog/en/21-returning-customer.html"><span class="rno">21</span><span class="rtit">They say you sell it once. The books say the customer came back</span></a>
+    <a class="ritem" href="/blog/en/15-ecommerce-ad-maintenance.html"><span class="rno">15</span><span class="rtit">Raise it to stand still. E-commerce advertising is not a growth cost</span></a>
+  </nav>
+  <!-- RELATED:END -->
+
+  <div class="next">
+    <div class="lb">Next · weekly</div>
+    <p>Same method, different industry. The bottleneck differs every time — finding that difference is what this series does.</p>
+  </div>
+
+  <div class="subscribe">
+    <div class="lb">DeepCaffein · One a week</div>
+    <p>One industry, one bottleneck, public data only — straight to your inbox. Nothing else, ever.</p>
+    <form action="https://docs.google.com/forms/d/e/1FAIpQLSdK7tBmhNmSeO3R9ocAe332nYVgY_u9UtwagNR4wsaq055ACA/formResponse" method="POST" target="subscribe_sink"
+          onsubmit="setTimeout(()=>{this.style.display='none';this.parentElement.querySelector('.ok').style.display='block'},150)">
+      <input type="email" name="entry.332090966" placeholder="Email address" required>
+      <input type="text" name="entry.1612706788" placeholder="Company or industry (optional)">
+      <button type="submit">SUBSCRIBE</button>
+    </form>
+    <iframe name="subscribe_sink" style="display:none"></iframe>
+    <div class="ok">You're in. See you at the next piece.</div>
+  </div>
+
+  <div class="cta">
+    <p>This is as far as public data can see. Repurchase, incrementality, attribution — <strong>the numbers that change decisions live inside your own data, and making them countable is what Lambency does.</strong></p>
+    <a href="mailto:caffrey.w.lee@gmail.com">caffrey.w.lee@gmail.com</a>
+  </div>
+
+</div>
+</article>
+
+<footer>
+  <svg viewBox="0 0 132 132" aria-hidden="true">
+    <g transform="translate(66,66)">
+      <path d="M 25.7 -30.6 A 40 40 0 0 1 20 34.6" fill="none" stroke="#f5d489" stroke-width="3.6" stroke-linecap="round" opacity=".7"/>
+      <g transform="rotate(35)">
+        <path d="M 0 -42 L 7.2 4.4 L -7.2 4.4 Z" fill="#f2cf8a" opacity=".7"/>
+        <path d="M 0 24 L 5.2 4.4 L -5.2 4.4 Z" fill="#c98a2e" opacity=".5"/>
+      </g>
+      <circle r="4.4" fill="#fdf3d7" opacity=".8"/>
+    </g>
+  </svg>
+  <p>© MMXXVI Lambency · DeepCaffein</p>
+</footer>
+
+<!-- Cloudflare Web Analytics — 쿠키 미사용, 동의 배너 불필요 -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "41e57f5bc21948e5b31967d7e66641e7"}'></script>
+</body>
+</html>
